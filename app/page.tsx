@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
 import Services from "@/components/sections/Services";
 import FeaturedProjects from "@/components/sections/FeaturedProjects";
+import FeaturedTraining from "@/components/sections/FeaturedTraining";
 import LatestBlogPosts from "@/components/sections/LatestBlogPosts";
 import CTA from "@/components/sections/CTA";
 
@@ -17,6 +18,7 @@ export default function HomePage() {
         <Hero />
         <Services />
         <FeaturedProjects />
+        <FeaturedTraining />
         <LatestBlogPosts />
         <CTA />
       </main>
