@@ -22,13 +22,13 @@ export function ProjectsManager({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     title: "",
-    category: "Web Application",
+    category: "",
     description: "",
     technologies: "",
     image_id: null as number | null,
     project_url: "",
-    is_featured: true,
-    display_order: 1,
+    is_featured: false,
+    display_order: "",
     is_active: true,
   });
 
@@ -36,13 +36,13 @@ export function ProjectsManager({
     setEditingId(null);
     setForm({
       title: "",
-      category: "Web Application",
+      category: "",
       description: "",
       technologies: "",
       image_id: null,
       project_url: "",
-      is_featured: true,
-      display_order: projects.length + 1,
+      is_featured: false,
+      display_order: "",
       is_active: true,
     });
   };
@@ -57,7 +57,7 @@ export function ProjectsManager({
       image_id: p.image_id,
       project_url: p.project_url || "",
       is_featured: Boolean(p.is_featured),
-      display_order: p.display_order,
+      display_order: String(p.display_order ?? ""),
       is_active: Boolean(p.is_active),
     });
   };
@@ -67,6 +67,12 @@ export function ProjectsManager({
     try {
       const payload = {
         ...form,
+        display_order:
+          form.display_order !== ""
+            ? Number(form.display_order)
+            : editingId
+              ? 0
+              : projects.length + 1,
         technologies: form.technologies
           .split(",")
           .map((t) => t.trim())
@@ -158,6 +164,7 @@ export function ProjectsManager({
               <Textarea
                 required
                 rows={3}
+                placeholder="Describe the project..."
                 value={form.description}
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })

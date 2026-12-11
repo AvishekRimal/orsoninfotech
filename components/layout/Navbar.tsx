@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowRight, ShieldCheck } from "lucide-react";
+import { Menu, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import Image from "next/image";
@@ -142,14 +142,8 @@ const Navbar = () => {
                 );
               })}
 
-              <div className="pt-2 mt-1 border-t border-border/60 grid grid-cols-2 gap-2">
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/admin" onClick={() => setIsOpen(false)}>
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    Admin CMS
-                  </Link>
-                </Button>
-                <Button variant="gradient" size="sm" asChild>
+              <div className="pt-2 mt-1 border-t border-border/60">
+                <Button variant="gradient" size="sm" className="w-full" asChild>
                   <Link href="/contact" onClick={() => setIsOpen(false)}>
                     Get Started
                     <ArrowRight className="w-3.5 h-3.5" />

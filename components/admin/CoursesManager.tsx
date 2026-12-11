@@ -23,18 +23,18 @@ export function CoursesManager({
   const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     title: "",
-    category: "AI & ML",
-    category_icon: "🤖",
+    category: "",
+    category_icon: "",
     description: "",
     image_id: null as number | null,
     is_featured: false,
-    recommended: true,
-    duration: "2 Months",
-    level: "Intermediate" as CourseItem["level"],
-    link: "https://broadwayinfosys.com/courses",
-    enroll_link: "https://broadwayinfosys.com/enroll-now",
+    recommended: false,
+    duration: "",
+    level: "" as "" | CourseItem["level"],
+    link: "",
+    enroll_link: "",
     highlights: "",
-    display_order: 1,
+    display_order: "",
     is_active: true,
   });
 
@@ -42,18 +42,18 @@ export function CoursesManager({
     setEditingId(null);
     setForm({
       title: "",
-      category: "AI & ML",
-      category_icon: "🤖",
+      category: "",
+      category_icon: "",
       description: "",
       image_id: null,
       is_featured: false,
-      recommended: true,
-      duration: "2 Months",
-      level: "Intermediate",
-      link: "https://broadwayinfosys.com/courses",
-      enroll_link: "https://broadwayinfosys.com/enroll-now",
+      recommended: false,
+      duration: "",
+      level: "",
+      link: "",
+      enroll_link: "",
       highlights: "",
-      display_order: courses.length + 1,
+      display_order: "",
       is_active: true,
     });
   };
@@ -63,17 +63,17 @@ export function CoursesManager({
     setForm({
       title: c.title,
       category: c.category,
-      category_icon: c.category_icon || c.categoryIcon || "💻",
+      category_icon: c.category_icon || c.categoryIcon || "",
       description: c.description,
       image_id: c.image_id,
       is_featured: Boolean(c.is_featured),
       recommended: Boolean(c.recommended),
       duration: c.duration,
       level: c.level,
-      link: c.link,
-      enroll_link: c.enroll_link || c.enrollLink,
+      link: c.link || "",
+      enroll_link: c.enroll_link || c.enrollLink || "",
       highlights: c.highlights.join(", "),
-      display_order: c.display_order,
+      display_order: String(c.display_order ?? ""),
       is_active: Boolean(c.is_active),
     });
   };
@@ -83,6 +83,16 @@ export function CoursesManager({
     try {
       const payload = {
         ...form,
+        category_icon: form.category_icon.trim() || "💻",
+        level: form.level || "All Levels",
+        link: form.link.trim(),
+        enroll_link: form.enroll_link.trim(),
+        display_order:
+          form.display_order !== ""
+            ? Number(form.display_order)
+            : editingId
+              ? 0
+              : courses.length + 1,
         highlights: form.highlights
           .split(",")
           .map((h) => h.trim())
@@ -155,6 +165,7 @@ export function CoursesManager({
               </label>
               <Input
                 required
+                placeholder="e.g., Full Stack MERN Development"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
@@ -167,6 +178,7 @@ export function CoursesManager({
                 </label>
                 <Input
                   required
+                  placeholder="e.g., AI & ML"
                   value={form.category}
                   onChange={(e) =>
                     setForm({ ...form, category: e.target.value })
@@ -176,6 +188,7 @@ export function CoursesManager({
               <div>
                 <label className="block text-xs font-semibold mb-1">Icon</label>
                 <Input
+                  placeholder="💻"
                   value={form.category_icon}
                   onChange={(e) =>
                     setForm({ ...form, category_icon: e.target.value })
@@ -191,6 +204,7 @@ export function CoursesManager({
               <Textarea
                 required
                 rows={3}
+                placeholder="Brief overview of the course..."
                 value={form.description}
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
@@ -205,6 +219,7 @@ export function CoursesManager({
                 </label>
                 <Input
                   required
+                  placeholder="e.g., 2 Months"
                   value={form.duration}
                   onChange={(e) =>
                     setForm({ ...form, duration: e.target.value })
@@ -216,21 +231,50 @@ export function CoursesManager({
                   Level
                 </label>
                 <select
+                  required
                   value={form.level}
                   onChange={(e) =>
                     setForm({
                       ...form,
-                      level: e.target.value as CourseItem["level"],
+                      level: e.target.value as "" | CourseItem["level"],
                     })
                   }
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
+                  <option value="" disabled>
+                    Select level
+                  </option>
                   <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
                   <option value="Advanced">Advanced</option>
                   <option value="All Levels">All Levels</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Course Details Link
+              </label>
+              <Input
+                required
+                placeholder="https://example.com/course-details"
+                value={form.link}
+                onChange={(e) => setForm({ ...form, link: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Enroll Link (optional)
+              </label>
+              <Input
+                placeholder="https://example.com/enroll"
+                value={form.enroll_link}
+                onChange={(e) =>
+                  setForm({ ...form, enroll_link: e.target.value })
+                }
+              />
             </div>
 
             <div>

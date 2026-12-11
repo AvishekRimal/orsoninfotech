@@ -21,10 +21,10 @@ export function StatsManager({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     label: "",
-    value: 0,
-    suffix: "+",
-    icon_name: "Rocket",
-    display_order: 1,
+    value: "",
+    suffix: "",
+    icon_name: "",
+    display_order: "",
     is_active: true,
   });
 
@@ -32,10 +32,10 @@ export function StatsManager({
     setEditingId(null);
     setForm({
       label: "",
-      value: 0,
-      suffix: "+",
-      icon_name: "Rocket",
-      display_order: stats.length + 1,
+      value: "",
+      suffix: "",
+      icon_name: "",
+      display_order: "",
       is_active: true,
     });
   };
@@ -44,10 +44,10 @@ export function StatsManager({
     setEditingId(stat.id);
     setForm({
       label: stat.label,
-      value: stat.value,
+      value: String(stat.value),
       suffix: stat.suffix,
       icon_name: stat.icon_name,
-      display_order: stat.display_order,
+      display_order: String(stat.display_order ?? ""),
       is_active: Boolean(stat.is_active),
     });
   };
@@ -55,18 +55,30 @@ export function StatsManager({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...form,
+        value: Number(form.value),
+        suffix: form.suffix || "+",
+        icon_name: form.icon_name || "Rocket",
+        display_order:
+          form.display_order !== ""
+            ? Number(form.display_order)
+            : editingId
+              ? 0
+              : stats.length + 1,
+      };
       if (editingId) {
         await apiFetch(`/api/stats/${editingId}`, {
           method: "PUT",
           credentials: "include",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         toast({ title: "Hero stat updated" });
       } else {
         await apiFetch("/api/stats", {
           method: "POST",
           credentials: "include",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         toast({ title: "Hero stat created" });
       }
@@ -126,9 +138,10 @@ export function StatsManager({
                 <Input
                   type="number"
                   required
+                  placeholder="e.g., 150"
                   value={form.value}
                   onChange={(e) =>
-                    setForm({ ...form, value: Number(e.target.value) })
+                    setForm({ ...form, value: e.target.value })
                   }
                 />
               </div>
@@ -148,12 +161,16 @@ export function StatsManager({
               <div>
                 <label className="block text-xs font-semibold mb-1">Icon</label>
                 <select
+                  required
                   value={form.icon_name}
                   onChange={(e) =>
                     setForm({ ...form, icon_name: e.target.value })
                   }
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
+                  <option value="" disabled>
+                    Select icon
+                  </option>
                   {AVAILABLE_ICON_NAMES.map((name) => (
                     <option key={name} value={name}>
                       {name}
@@ -167,9 +184,10 @@ export function StatsManager({
                 </label>
                 <Input
                   type="number"
+                  placeholder="1"
                   value={form.display_order}
                   onChange={(e) =>
-                    setForm({ ...form, display_order: Number(e.target.value) })
+                    setForm({ ...form, display_order: e.target.value })
                   }
                 />
               </div>

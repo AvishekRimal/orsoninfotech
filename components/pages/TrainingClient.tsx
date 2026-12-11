@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { getLinkProps } from "@/lib/utils";
 import type { CourseItem } from "@/lib/types";
 
 const ITEMS_PER_PAGE = 9;
@@ -239,7 +240,10 @@ export default function TrainingClient({
 
                   {/* Mobile Horizontal Scroll / Desktop Grid */}
                   <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-2 px-2 md:mx-0 md:px-0 pb-2 md:pb-0">
-                    {recommendedList.slice(0, 6).map((course) => (
+                    {recommendedList.slice(0, 6).map((course) => {
+                      const detailsLink = getLinkProps(course.link);
+                      const enrollLink = getLinkProps(course.enrollLink);
+                      return (
                       <div
                         key={course.id}
                         className="w-[78vw] max-w-[300px] md:w-auto md:max-w-none shrink-0 snap-center bg-card rounded-xl p-4 border border-border hover:border-secondary/40 hover:shadow-card transition-all flex flex-col justify-between"
@@ -279,28 +283,31 @@ export default function TrainingClient({
                           </div>
 
                           <div className="grid grid-cols-2 gap-2">
-                            <Button variant="outline" size="sm" asChild>
-                              <a
-                                href={course.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            {detailsLink && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className={enrollLink ? "" : "col-span-2"}
+                                asChild
                               >
-                                Details
-                              </a>
-                            </Button>
-                            <Button variant="gradient" size="sm" asChild>
-                              <a
-                                href={course.enrollLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                <a {...detailsLink}>Details</a>
+                              </Button>
+                            )}
+                            {enrollLink && (
+                              <Button
+                                variant="gradient"
+                                size="sm"
+                                className={detailsLink ? "" : "col-span-2"}
+                                asChild
                               >
-                                Enroll
-                              </a>
-                            </Button>
+                                <a {...enrollLink}>Enroll</a>
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -389,7 +396,10 @@ export default function TrainingClient({
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   <AnimatePresence mode="popLayout">
-                    {paginatedCourses.map((course, index) => (
+                    {paginatedCourses.map((course, index) => {
+                      const detailsLink = getLinkProps(course.link);
+                      const enrollLink = getLinkProps(course.enrollLink);
+                      return (
                       <motion.div
                         key={course.id}
                         layout
@@ -456,27 +466,33 @@ export default function TrainingClient({
 
                         <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-border/50 space-y-2.5">
                           <div className="grid grid-cols-2 gap-2">
-                            <Button variant="outline" size="sm" asChild>
-                              <a
-                                href={course.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            {detailsLink && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className={enrollLink ? "" : "col-span-2"}
+                                asChild
                               >
-                                Course Details
-                                <ArrowUpRight className="w-3.5 h-3.5" />
-                              </a>
-                            </Button>
+                                <a {...detailsLink}>
+                                  Course Details
+                                  <ArrowUpRight className="w-3.5 h-3.5" />
+                                </a>
+                              </Button>
+                            )}
 
-                            <Button variant="gradient" size="sm" asChild>
-                              <a
-                                href={course.enrollLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            {enrollLink && (
+                              <Button
+                                variant="gradient"
+                                size="sm"
+                                className={detailsLink ? "" : "col-span-2"}
+                                asChild
                               >
-                                Enroll Now
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                            </Button>
+                                <a {...enrollLink}>
+                                  Enroll Now
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
+                              </Button>
+                            )}
                           </div>
 
                           <div className="text-center">
@@ -492,7 +508,8 @@ export default function TrainingClient({
                           </div>
                         </div>
                       </motion.div>
-                    ))}
+                      );
+                    })}
                   </AnimatePresence>
                 </div>
 

@@ -22,16 +22,12 @@ export function BlogsManager({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     title: "",
-    category: "Web Development",
+    category: "",
     excerpt: "",
-    published_date: new Date().toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    }),
-    read_time: "5 min read",
-    author_name: "Avishek Rimal",
-    author_role: "Lead Software Architect",
+    published_date: "",
+    read_time: "",
+    author_name: "",
+    author_role: "",
     image_id: null as number | null,
     author_avatar_id: null as number | null,
     tags: "",
@@ -47,16 +43,12 @@ export function BlogsManager({
     setEditingId(null);
     setForm({
       title: "",
-      category: "Web Development",
+      category: "",
       excerpt: "",
-      published_date: new Date().toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }),
-      read_time: "5 min read",
-      author_name: "Avishek Rimal",
-      author_role: "Lead Software Architect",
+      published_date: "",
+      read_time: "",
+      author_name: "",
+      author_role: "",
       image_id: null,
       author_avatar_id: null,
       tags: "",
@@ -112,10 +104,16 @@ export function BlogsManager({
         title: form.title,
         category: form.category,
         excerpt: form.excerpt,
-        published_date: form.published_date,
-        read_time: form.read_time,
-        author_name: form.author_name,
-        author_role: form.author_role,
+        published_date:
+          form.published_date.trim() ||
+          new Date().toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          }),
+        read_time: form.read_time.trim() || "5 min read",
+        author_name: form.author_name.trim(),
+        author_role: form.author_role.trim(),
         image_id: form.image_id,
         author_avatar_id: form.author_avatar_id,
         is_featured: form.is_featured,
@@ -189,6 +187,7 @@ export function BlogsManager({
               <label className="block text-xs font-semibold mb-1">Title</label>
               <Input
                 required
+                placeholder="Article title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
@@ -201,6 +200,7 @@ export function BlogsManager({
                 </label>
                 <Input
                   required
+                  placeholder="e.g., Web Development"
                   value={form.category}
                   onChange={(e) =>
                     setForm({ ...form, category: e.target.value })
@@ -212,6 +212,7 @@ export function BlogsManager({
                   Read Time
                 </label>
                 <Input
+                  placeholder="e.g., 5 min read"
                   value={form.read_time}
                   onChange={(e) =>
                     setForm({ ...form, read_time: e.target.value })
@@ -227,6 +228,7 @@ export function BlogsManager({
               <Textarea
                 required
                 rows={2}
+                placeholder="Short summary of the article..."
                 value={form.excerpt}
                 onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
               />
@@ -238,6 +240,8 @@ export function BlogsManager({
                   Author Name
                 </label>
                 <Input
+                  required
+                  placeholder="Author full name"
                   value={form.author_name}
                   onChange={(e) =>
                     setForm({ ...form, author_name: e.target.value })
@@ -249,6 +253,8 @@ export function BlogsManager({
                   Author Role
                 </label>
                 <Input
+                  required
+                  placeholder="e.g., Software Architect"
                   value={form.author_role}
                   onChange={(e) =>
                     setForm({ ...form, author_role: e.target.value })

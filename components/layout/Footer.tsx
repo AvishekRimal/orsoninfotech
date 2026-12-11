@@ -37,7 +37,6 @@ const Footer = () => {
                 { label: "Blog", href: "/blog" },
                 { label: "Training", href: "/training" },
                 { label: "Contact", href: "/contact" },
-                { label: "Admin CMS", href: "/admin" },
               ].map((link) => (
                 <li key={link.label}>
                   <Link

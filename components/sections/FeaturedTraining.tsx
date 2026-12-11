@@ -3,8 +3,9 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Clock, Award, BookOpen } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Award, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getLinkProps } from "@/lib/utils";
 import type { CourseItem } from "@/lib/types";
 
 export default function FeaturedTraining({ courses }: { courses: CourseItem[] }) {
@@ -49,7 +50,9 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
 
         {/* UNIQUE MOBILE HORIZONTAL COURSE CAROUSEL */}
         <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar -mx-4 px-4">
-          {courses.map((course) => (
+          {courses.map((course) => {
+            const detailsLink = getLinkProps(course.link);
+            return (
             <div
               key={course.id}
               className="w-[85vw] max-w-[340px] shrink-0 snap-center bg-card rounded-2xl overflow-hidden border border-border shadow-soft flex flex-col justify-between"
@@ -102,21 +105,37 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
                 </div>
               </div>
 
-              <div className="px-4 pb-4">
-                <Button variant="soft" size="sm" className="w-full" asChild>
+              <div className="px-4 pb-4 grid grid-cols-2 gap-2">
+                {detailsLink && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a {...detailsLink}>
+                      Course Details
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </Button>
+                )}
+                <Button
+                  variant="soft"
+                  size="sm"
+                  className={detailsLink ? "" : "col-span-2"}
+                  asChild
+                >
                   <Link href="/training">
                     <BookOpen className="w-3.5 h-3.5" />
-                    Explore Course
+                    All Courses
                   </Link>
                 </Button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* DESKTOP GRID */}
         <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.map((course, index) => (
+          {courses.map((course, index) => {
+            const detailsLink = getLinkProps(course.link);
+            return (
             <motion.div
               key={course.id}
               initial={{ opacity: 0, y: 25 }}
@@ -183,16 +202,30 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
                 </div>
               </div>
 
-              <div className="px-6 pb-6 pt-0">
-                <Button variant="soft" size="sm" className="w-full" asChild>
+              <div className="px-6 pb-6 pt-0 grid grid-cols-2 gap-2">
+                {detailsLink && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a {...detailsLink}>
+                      Course Details
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </Button>
+                )}
+                <Button
+                  variant="soft"
+                  size="sm"
+                  className={detailsLink ? "" : "col-span-2"}
+                  asChild
+                >
                   <Link href="/training">
                     <BookOpen className="w-4 h-4" />
-                    Explore Course
+                    All Courses
                   </Link>
                 </Button>
               </div>
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

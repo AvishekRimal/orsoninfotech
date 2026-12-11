@@ -23,9 +23,9 @@ export function ServicesManager({
   const [form, setForm] = useState({
     title: "",
     description: "",
-    icon_name: "Code",
-    link: "/projects",
-    display_order: 1,
+    icon_name: "",
+    link: "",
+    display_order: "",
     is_active: true,
   });
 
@@ -34,9 +34,9 @@ export function ServicesManager({
     setForm({
       title: "",
       description: "",
-      icon_name: "Code",
-      link: "/projects",
-      display_order: services.length + 1,
+      icon_name: "",
+      link: "",
+      display_order: "",
       is_active: true,
     });
   };
@@ -48,7 +48,7 @@ export function ServicesManager({
       description: svc.description,
       icon_name: svc.icon_name,
       link: svc.link,
-      display_order: svc.display_order,
+      display_order: String(svc.display_order ?? ""),
       is_active: Boolean(svc.is_active),
     });
   };
@@ -56,18 +56,29 @@ export function ServicesManager({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const payload = {
+        ...form,
+        icon_name: form.icon_name || "Code",
+        link: form.link.trim() || "/projects",
+        display_order:
+          form.display_order !== ""
+            ? Number(form.display_order)
+            : editingId
+              ? 0
+              : services.length + 1,
+      };
       if (editingId) {
         await apiFetch(`/api/services/${editingId}`, {
           method: "PUT",
           credentials: "include",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         toast({ title: "Service updated" });
       } else {
         await apiFetch("/api/services", {
           method: "POST",
           credentials: "include",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         toast({ title: "Service created" });
       }
@@ -137,12 +148,16 @@ export function ServicesManager({
               <div>
                 <label className="block text-xs font-semibold mb-1">Icon</label>
                 <select
+                  required
                   value={form.icon_name}
                   onChange={(e) =>
                     setForm({ ...form, icon_name: e.target.value })
                   }
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
+                  <option value="" disabled>
+                    Select icon
+                  </option>
                   {AVAILABLE_ICON_NAMES.map((name) => (
                     <option key={name} value={name}>
                       {name}
@@ -169,9 +184,10 @@ export function ServicesManager({
                 </label>
                 <Input
                   type="number"
+                  placeholder="1"
                   value={form.display_order}
                   onChange={(e) =>
-                    setForm({ ...form, display_order: Number(e.target.value) })
+                    setForm({ ...form, display_order: e.target.value })
                   }
                 />
               </div>

@@ -15,7 +15,7 @@ import { apiFetch } from "@/lib/api";
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = useState("admin@orsoninfotech.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -91,7 +91,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-9 h-10 text-sm"
-                  placeholder="admin@orsoninfotech.com"
+                  placeholder="Enter admin email"
                 />
               </div>
             </div>
