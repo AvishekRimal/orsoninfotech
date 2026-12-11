@@ -1,4 +1,4 @@
-export interface BlogPost {
+interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
@@ -27,16 +27,6 @@ export interface BlogPost {
     conclusion: string;
   };
 }
-
-export const CATEGORIES = [
-  "All",
-  "Cloud Solutions",
-  "AI & ML",
-  "Web Development",
-  "Mobile Apps",
-  "Cybersecurity",
-  "Company News",
-];
 
 export const BLOG_POSTS: BlogPost[] = [
   {

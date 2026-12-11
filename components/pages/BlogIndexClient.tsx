@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Calendar, Clock, ArrowRight, Sparkles } from "lucide-react";
+import { Search, Calendar, Clock, ArrowRight, Sparkles, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import CTA from "@/components/sections/CTA";
 import { Button } from "@/components/ui/button";
+import { apiFetch } from "@/lib/api";
 import type { BlogPostItem } from "@/lib/types";
 
 export default function BlogIndexClient({
@@ -19,21 +20,57 @@ export default function BlogIndexClient({
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredPosts = useMemo(() => {
-    return posts.filter((post) => {
-      const matchesCategory =
-        selectedCategory === "All" || post.category === selectedCategory;
+  const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>(posts);
+  const [blogCategories, setBlogCategories] = useState<string[]>(categories);
+  const [isSearching, setIsSearching] = useState(false);
+  const hasMountedRef = useRef(false);
 
-      const query = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        query === "" ||
-        post.title.toLowerCase().includes(query) ||
-        post.excerpt.toLowerCase().includes(query) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(query));
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
 
-      return matchesCategory && matchesSearch;
-    });
-  }, [posts, selectedCategory, searchQuery]);
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const params = new URLSearchParams();
+        if (selectedCategory !== "All") {
+          params.set("category", selectedCategory);
+        }
+        if (searchQuery.trim()) {
+          params.set("search", searchQuery.trim());
+        }
+
+        const qs = params.toString();
+        const data = await apiFetch<{
+          posts: BlogPostItem[];
+          categories: string[];
+        }>(`/api/blogs${qs ? `?${qs}` : ""}`, {
+          signal: controller.signal,
+        });
+
+        setBlogPosts(data.posts);
+        if (data.categories?.length) {
+          setBlogCategories(data.categories);
+        }
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("Blog search API error:", err);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearching(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, selectedCategory]);
 
   const featuredPost = useMemo(() => {
     return posts.find((post) => post.featured) || posts[0];
@@ -80,7 +117,11 @@ export default function BlogIndexClient({
                 className="mt-5 sm:mt-6 max-w-xl mx-auto relative"
               >
                 <div className="relative flex items-center">
-                  <Search className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  {isSearching ? (
+                    <Loader2 className="absolute left-3.5 w-4 h-4 text-secondary animate-spin pointer-events-none" />
+                  ) : (
+                    <Search className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  )}
                   <input
                     type="text"
                     value={searchQuery}
@@ -105,7 +146,7 @@ export default function BlogIndexClient({
 
             {/* Category Pills */}
             <div className="mt-6 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 max-w-4xl md:mx-auto">
-              {categories.map((category) => (
+              {blogCategories.map((category) => (
                 <Button
                   key={category}
                   type="button"
@@ -208,12 +249,13 @@ export default function BlogIndexClient({
                   : `${selectedCategory} Articles`}
               </h3>
               <span className="text-xs font-medium text-muted-foreground">
-                {filteredPosts.length}{" "}
-                {filteredPosts.length === 1 ? "article" : "articles"}
+                {isSearching
+                  ? "Searching..."
+                  : `${blogPosts.length} ${blogPosts.length === 1 ? "article" : "articles"}`}
               </span>
             </div>
 
-            {filteredPosts.length === 0 ? (
+            {blogPosts.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -243,7 +285,7 @@ export default function BlogIndexClient({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 <AnimatePresence mode="popLayout">
-                  {filteredPosts.map((post, index) => (
+                  {blogPosts.map((post, index) => (
                     <motion.article
                       key={post.slug}
                       layout

@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { DbRow, DbUpsertResult, getPool } from "../db/pool";
 import { requireAdmin } from "../middleware/auth";
-import { parseJsonArray, toSlug } from "../utils/slug";
+import { parseJsonArray, parseStringList, toSlug } from "../utils/slug";
 
 const router = Router();
 
@@ -112,12 +112,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
     }
 
     const finalSlug = toSlug(slug || title) || `course-${Date.now()}`;
-    const highlightsArr = Array.isArray(highlights)
-      ? highlights
-      : String(highlights)
-          .split(",")
-          .map((h) => h.trim())
-          .filter(Boolean);
+    const highlightsArr = parseStringList(highlights);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
@@ -177,12 +172,7 @@ router.put("/:id", requireAdmin, async (req: Request, res: Response) => {
     } = req.body;
 
     const finalSlug = toSlug(slug || title);
-    const highlightsArr = Array.isArray(highlights)
-      ? highlights
-      : String(highlights)
-          .split(",")
-          .map((h) => h.trim())
-          .filter(Boolean);
+    const highlightsArr = parseStringList(highlights);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(

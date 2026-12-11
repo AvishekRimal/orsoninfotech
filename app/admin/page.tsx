@@ -45,7 +45,7 @@ export default function AdminDashboardPage() {
   const [loadingData, setLoadingData] = useState(false);
 
   const [heroImageId, setHeroImageId] = useState<number | null>(null);
-  const [heroImageUrl, setHeroImageUrl] = useState<string>("/banner.png");
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
   const [stats, setStats] = useState<HeroStat[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -93,7 +93,7 @@ export default function AdminDashboardPage() {
         apiFetch<{ messages: ContactMessageItem[] }>("/api/contact", {
           credentials: "include",
         }),
-        apiFetch<{ hero_image_id: number | null; hero_image_url: string }>(
+        apiFetch<{ hero_image_id: number | null; hero_image_url: string | null }>(
           "/api/settings/hero",
           { credentials: "include" }
         ),

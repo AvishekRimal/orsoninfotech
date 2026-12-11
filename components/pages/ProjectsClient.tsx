@@ -104,7 +104,9 @@ export default function ProjectsClient({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                {filteredProjects.map((project, index) => (
+                {filteredProjects.map((project, index) => {
+                  const cardLaunchProps = getLinkProps(project.project_url);
+                  return (
                   <motion.div
                     key={project.id}
                     initial={{ opacity: 0, y: 18 }}
@@ -179,7 +181,7 @@ export default function ProjectsClient({
                         <Eye className="w-3.5 h-3.5" />
                         View More
                       </Button>
-                      {project.project_url && (
+                      {cardLaunchProps && (
                         <Button
                           variant="outline"
                           size="icon"
@@ -187,11 +189,7 @@ export default function ProjectsClient({
                           asChild
                         >
                           <a
-                            {...(getLinkProps(project.project_url) || {
-                              href: project.project_url,
-                              target: "_blank",
-                              rel: "noopener noreferrer",
-                            })}
+                            {...cardLaunchProps}
                             aria-label={`Open ${project.title}`}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -200,7 +198,8 @@ export default function ProjectsClient({
                       )}
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

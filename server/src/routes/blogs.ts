@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { DbRow, DbUpsertResult, getPool } from "../db/pool";
 import { requireAdmin } from "../middleware/auth";
-import { parseJsonArray, parseJsonObject, toSlug } from "../utils/slug";
+import { parseJsonArray, parseJsonObject, parseStringList, toSlug } from "../utils/slug";
 
 const router = Router();
 
@@ -85,10 +85,10 @@ router.get("/", async (req: Request, res: Response) => {
     }
     if (search) {
       conditions.push(
-        "(title LIKE ? OR excerpt LIKE ? OR category LIKE ?)"
+        "(title LIKE ? OR excerpt LIKE ? OR category LIKE ? OR CAST(tags AS CHAR) LIKE ?)"
       );
       const pattern = `%${search}%`;
-      params.push(pattern, pattern, pattern);
+      params.push(pattern, pattern, pattern, pattern);
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
@@ -177,12 +177,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
     }
 
     const finalSlug = toSlug(slug || title) || `post-${Date.now()}`;
-    const tagsArr = Array.isArray(tags)
-      ? tags
-      : String(tags)
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean);
+    const tagsArr = parseStringList(tags);
 
     const normalizedContent =
       typeof content === "string" ? JSON.parse(content) : content;
@@ -243,12 +238,7 @@ router.put("/:id", requireAdmin, async (req: Request, res: Response) => {
     } = req.body;
 
     const finalSlug = toSlug(slug || title);
-    const tagsArr = Array.isArray(tags)
-      ? tags
-      : String(tags)
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean);
+    const tagsArr = parseStringList(tags);
     const normalizedContent =
       typeof content === "string" ? JSON.parse(content) : content;
 

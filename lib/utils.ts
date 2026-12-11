@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function normalizeHref(url?: string | null): string {
+function normalizeHref(url?: string | null): string {
   const trimmed = (url || "").trim();
   if (!trimmed) return "";
   if (

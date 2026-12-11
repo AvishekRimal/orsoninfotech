@@ -1,7 +1,7 @@
 import { Router, Request, Response } from "express";
 import { DbRow, DbUpsertResult, getPool } from "../db/pool";
 import { requireAdmin } from "../middleware/auth";
-import { parseJsonArray, toSlug } from "../utils/slug";
+import { parseJsonArray, parseStringList, toSlug } from "../utils/slug";
 
 const router = Router();
 
@@ -78,12 +78,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
     }
 
     const finalSlug = toSlug(slug || title) || `project-${Date.now()}`;
-    const techArray = Array.isArray(technologies)
-      ? technologies
-      : String(technologies)
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean);
+    const techArray = parseStringList(technologies);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
@@ -133,12 +128,7 @@ router.put("/:id", requireAdmin, async (req: Request, res: Response) => {
     } = req.body;
 
     const finalSlug = toSlug(slug || title);
-    const techArray = Array.isArray(technologies)
-      ? technologies
-      : String(technologies)
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean);
+    const techArray = parseStringList(technologies);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(

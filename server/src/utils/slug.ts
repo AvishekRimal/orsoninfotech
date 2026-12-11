@@ -8,6 +8,17 @@ export function toSlug(input: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** Normalize an array or comma-separated string into trimmed non-empty strings. */
+export function parseStringList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  return String(value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function parseJsonArray<T = string>(value: unknown, fallback: T[] = []): T[] {
   if (Array.isArray(value)) return value as T[];
   if (typeof value === "string") {

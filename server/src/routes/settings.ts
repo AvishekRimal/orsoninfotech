@@ -5,7 +5,6 @@ import { requireAdmin } from "../middleware/auth";
 const router = Router();
 
 const HERO_IMAGE_KEY = "hero_image";
-const DEFAULT_HERO_IMAGE = "/banner.png";
 
 // Public: get hero banner image setting
 router.get("/hero", async (_req: Request, res: Response) => {
@@ -17,10 +16,7 @@ router.get("/hero", async (_req: Request, res: Response) => {
     );
     const row = rows[0];
     const imageId = row?.image_id ? Number(row.image_id) : null;
-    const imageUrl = imageId
-      ? `/api/media/${imageId}`
-      : (typeof row?.setting_value === "string" && row.setting_value) ||
-        DEFAULT_HERO_IMAGE;
+    const imageUrl = imageId ? `/api/media/${imageId}` : null;
 
     res.json({
       hero_image_id: imageId,
@@ -43,14 +39,12 @@ router.put("/hero", requireAdmin, async (req: Request, res: Response) => {
       `INSERT INTO site_settings (setting_key, setting_value, image_id)
        VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), image_id = VALUES(image_id)`,
-      [HERO_IMAGE_KEY, DEFAULT_HERO_IMAGE, normalizedId]
+      [HERO_IMAGE_KEY, null, normalizedId]
     );
 
     res.json({
       hero_image_id: normalizedId,
-      hero_image_url: normalizedId
-        ? `/api/media/${normalizedId}`
-        : DEFAULT_HERO_IMAGE,
+      hero_image_url: normalizedId ? `/api/media/${normalizedId}` : null,
     });
   } catch (err) {
     console.error("Error updating hero settings:", err);

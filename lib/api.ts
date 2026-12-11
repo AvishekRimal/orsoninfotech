@@ -55,8 +55,8 @@ export async function fetchHomeData() {
       apiFetch<{ posts: BlogPostItem[] }>("/api/blogs?limit=3").catch(() => ({
         posts: [],
       })),
-      apiFetch<{ hero_image_url?: string }>("/api/settings/hero").catch(
-        () => ({ hero_image_url: "/banner.png" })
+      apiFetch<{ hero_image_url?: string | null }>("/api/settings/hero").catch(
+        () => ({ hero_image_url: null })
       ),
     ]);
 
@@ -66,7 +66,7 @@ export async function fetchHomeData() {
     featuredProjects: projectsRes.projects,
     featuredCourses: coursesRes.courses,
     latestPosts: blogsRes.posts,
-    heroImageUrl: heroRes.hero_image_url || "/banner.png",
+    heroImageUrl: heroRes.hero_image_url || null,
   };
 }
 

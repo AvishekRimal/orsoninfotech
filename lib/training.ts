@@ -1,4 +1,4 @@
-export interface Course {
+interface Course {
   id: string;
   title: string;
   category: string;
@@ -12,26 +12,6 @@ export interface Course {
   enrollLink: string;
   highlights: string[];
 }
-
-export const TRAINING_CATEGORIES = [
-  "All",
-  "AI & ML",
-  "Python",
-  "Web Development",
-  "Mobile App Development",
-  "Java",
-  ".NET",
-  "Graphics & Video Editing",
-  "Digital Marketing",
-  "Cybersecurity",
-  "DevOps & Cloud",
-  "Networking",
-  "Database",
-  "Data Science & Analytics",
-  "QA & Testing",
-  "Accounting",
-  "Other Courses",
-];
 
 export const COURSES: Course[] = [
   // AI

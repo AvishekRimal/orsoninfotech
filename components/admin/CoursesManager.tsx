@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -143,11 +143,14 @@ export function CoursesManager({
     }
   };
 
-  const filtered = courses.filter(
-    (c) =>
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      c.category.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    const query = search.toLowerCase();
+    return courses.filter(
+      (c) =>
+        c.title.toLowerCase().includes(query) ||
+        c.category.toLowerCase().includes(query)
+    );
+  }, [courses, search]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

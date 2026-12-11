@@ -58,7 +58,7 @@ export interface CourseItem {
   is_active: boolean;
 }
 
-export interface BlogSection {
+interface BlogSection {
   heading: string;
   body: string;
   bullets?: string[];

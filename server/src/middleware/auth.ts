@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 
-export interface AdminJwtPayload {
+interface AdminJwtPayload {
   id: number;
   email: string;
   name: string;

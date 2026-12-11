@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Save, X, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +19,7 @@ export function StatsManager({
 }: {
   stats: HeroStat[];
   heroImageId: number | null;
-  heroImageUrl: string;
+  heroImageUrl: string | null;
   onRefresh: () => void;
 }) {
   const { toast } = useToast();
@@ -125,7 +125,9 @@ export function StatsManager({
         body: JSON.stringify({ image_id: newImageId }),
       });
       toast({
-        title: newImageId ? "Hero image updated" : "Hero image reset to default",
+        title: newImageId
+          ? "Hero banner image updated"
+          : "Hero banner image removed",
       });
       onRefresh();
     } catch (err) {
@@ -145,18 +147,27 @@ export function StatsManager({
       <Card className="border border-border">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold">
-            Home Hero Right-Side Image (Dynamic MariaDB Media)
+            Home Hero Right-Side Banner Image (Dynamic MariaDB Media)
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           <div className="md:col-span-4">
-            <div className="relative h-28 rounded-xl overflow-hidden border border-border bg-muted">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={heroImageUrl}
-                alt="Active Hero Visual"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative h-28 rounded-xl overflow-hidden border border-border bg-muted flex items-center justify-center">
+              {heroImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={heroImageUrl}
+                  alt="Active Hero Visual"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-1 text-center px-3">
+                  <ImageIcon className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    No banner image uploaded
+                  </span>
+                </div>
+              )}
             </div>
           </div>
           <div className="md:col-span-8">
