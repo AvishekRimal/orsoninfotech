@@ -1,0 +1,245 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
+import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/api";
+import type { ServiceItem } from "@/lib/types";
+
+export function ServicesManager({
+  services,
+  onRefresh,
+}: {
+  services: ServiceItem[];
+  onRefresh: () => void;
+}) {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    icon_name: "Code",
+    link: "/projects",
+    display_order: 1,
+    is_active: true,
+  });
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({
+      title: "",
+      description: "",
+      icon_name: "Code",
+      link: "/projects",
+      display_order: services.length + 1,
+      is_active: true,
+    });
+  };
+
+  const handleEdit = (svc: ServiceItem) => {
+    setEditingId(svc.id);
+    setForm({
+      title: svc.title,
+      description: svc.description,
+      icon_name: svc.icon_name,
+      link: svc.link,
+      display_order: svc.display_order,
+      is_active: Boolean(svc.is_active),
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await apiFetch(`/api/services/${editingId}`, {
+          method: "PUT",
+          credentials: "include",
+          body: JSON.stringify(form),
+        });
+        toast({ title: "Service updated" });
+      } else {
+        await apiFetch("/api/services", {
+          method: "POST",
+          credentials: "include",
+          body: JSON.stringify(form),
+        });
+        toast({ title: "Service created" });
+      }
+      resetForm();
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to save service",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await apiFetch(`/api/services/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      toast({ title: "Service deleted" });
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to delete",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <Card className="lg:col-span-5 border border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">
+            {editingId ? "Edit Service" : "Add Service"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Title</label>
+              <Input
+                required
+                placeholder="e.g., Web Development"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Description
+              </label>
+              <Textarea
+                required
+                rows={3}
+                value={form.description}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Icon</label>
+                <select
+                  value={form.icon_name}
+                  onChange={(e) =>
+                    setForm({ ...form, icon_name: e.target.value })
+                  }
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  {AVAILABLE_ICON_NAMES.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Target Link
+                </label>
+                <Input
+                  value={form.link}
+                  onChange={(e) => setForm({ ...form, link: e.target.value })}
+                  placeholder="/projects"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 items-center">
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Display Order
+                </label>
+                <Input
+                  type="number"
+                  value={form.display_order}
+                  onChange={(e) =>
+                    setForm({ ...form, display_order: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer pt-5">
+                <input
+                  type="checkbox"
+                  checked={form.is_active}
+                  onChange={(e) =>
+                    setForm({ ...form, is_active: e.target.checked })
+                  }
+                />
+                Active
+              </label>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button type="submit" variant="gradient" size="sm" className="flex-1">
+                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {editingId ? "Update Service" : "Create Service"}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="lg:col-span-7 space-y-3">
+        {services.map((svc) => (
+          <Card key={svc.id} className="border border-border">
+            <CardContent className="p-4 flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-xl gradient-primary flex items-center justify-center shrink-0">
+                  <DynamicIcon name={svc.icon_name} className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-foreground">
+                    {svc.title}
+                  </h4>
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                    {svc.description}
+                  </p>
+                  <p className="text-[11px] text-secondary mt-1">
+                    Link: {svc.link} • Order: {svc.display_order} •{" "}
+                    {svc.is_active ? "Active" : "Hidden"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="outline" size="icon" onClick={() => handleEdit(svc)}>
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => handleDelete(svc.id)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

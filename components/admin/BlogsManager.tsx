@@ -1,0 +1,422 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/api";
+import type { BlogPostItem } from "@/lib/types";
+
+export function BlogsManager({
+  posts,
+  onRefresh,
+}: {
+  posts: BlogPostItem[];
+  onRefresh: () => void;
+}) {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    title: "",
+    category: "Web Development",
+    excerpt: "",
+    published_date: new Date().toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }),
+    read_time: "5 min read",
+    author_name: "Avishek Rimal",
+    author_role: "Lead Software Architect",
+    image_id: null as number | null,
+    author_avatar_id: null as number | null,
+    tags: "",
+    intro: "",
+    section_heading: "",
+    section_body: "",
+    conclusion: "",
+    is_featured: false,
+    is_published: true,
+  });
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({
+      title: "",
+      category: "Web Development",
+      excerpt: "",
+      published_date: new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+      read_time: "5 min read",
+      author_name: "Avishek Rimal",
+      author_role: "Lead Software Architect",
+      image_id: null,
+      author_avatar_id: null,
+      tags: "",
+      intro: "",
+      section_heading: "",
+      section_body: "",
+      conclusion: "",
+      is_featured: false,
+      is_published: true,
+    });
+  };
+
+  const handleEdit = (post: BlogPostItem) => {
+    setEditingId(post.id);
+    const firstSec = post.content?.sections?.[0];
+    setForm({
+      title: post.title,
+      category: post.category,
+      excerpt: post.excerpt,
+      published_date: post.published_date || post.date,
+      read_time: post.read_time || post.readTime,
+      author_name: post.author_name || post.author.name,
+      author_role: post.author_role || post.author.role,
+      image_id: post.image_id,
+      author_avatar_id: post.author_avatar_id,
+      tags: post.tags.join(", "),
+      intro: post.content?.intro || "",
+      section_heading: firstSec?.heading || "",
+      section_body: firstSec?.body || "",
+      conclusion: post.content?.conclusion || "",
+      is_featured: Boolean(post.is_featured),
+      is_published: Boolean(post.is_published),
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const existingPost = posts.find((p) => p.id === editingId);
+      const existingSections = existingPost?.content?.sections || [];
+      const updatedSections = form.section_heading || form.section_body
+        ? [
+            {
+              ...(existingSections[0] || {}),
+              heading: form.section_heading || "Overview",
+              body: form.section_body || form.excerpt,
+            },
+            ...existingSections.slice(1),
+          ]
+        : existingSections;
+
+      const payload = {
+        title: form.title,
+        category: form.category,
+        excerpt: form.excerpt,
+        published_date: form.published_date,
+        read_time: form.read_time,
+        author_name: form.author_name,
+        author_role: form.author_role,
+        image_id: form.image_id,
+        author_avatar_id: form.author_avatar_id,
+        is_featured: form.is_featured,
+        is_published: form.is_published,
+        tags: form.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+        content: {
+          intro: form.intro || form.excerpt,
+          sections: updatedSections,
+          conclusion: form.conclusion || form.excerpt,
+        },
+      };
+
+      if (editingId) {
+        await apiFetch(`/api/blogs/${editingId}`, {
+          method: "PUT",
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        toast({ title: "Blog post updated" });
+      } else {
+        await apiFetch("/api/blogs", {
+          method: "POST",
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        toast({ title: "Blog post published" });
+      }
+      resetForm();
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description:
+          err instanceof Error ? err.message : "Failed to save blog post",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await apiFetch(`/api/blogs/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      toast({ title: "Blog post deleted" });
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to delete",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <Card className="lg:col-span-5 border border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">
+            {editingId ? "Edit Blog Article" : "Publish New Blog Article"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Title</label>
+              <Input
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Category
+                </label>
+                <Input
+                  required
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm({ ...form, category: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Read Time
+                </label>
+                <Input
+                  value={form.read_time}
+                  onChange={(e) =>
+                    setForm({ ...form, read_time: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Excerpt
+              </label>
+              <Textarea
+                required
+                rows={2}
+                value={form.excerpt}
+                onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Author Name
+                </label>
+                <Input
+                  value={form.author_name}
+                  onChange={(e) =>
+                    setForm({ ...form, author_name: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Author Role
+                </label>
+                <Input
+                  value={form.author_role}
+                  onChange={(e) =>
+                    setForm({ ...form, author_role: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Tags (comma separated)
+              </label>
+              <Input
+                placeholder="Next.js, Express, MariaDB, AI"
+                value={form.tags}
+                onChange={(e) => setForm({ ...form, tags: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Article Intro
+              </label>
+              <Textarea
+                rows={2}
+                value={form.intro}
+                onChange={(e) => setForm({ ...form, intro: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Main Section Heading
+              </label>
+              <Input
+                value={form.section_heading}
+                onChange={(e) =>
+                  setForm({ ...form, section_heading: e.target.value })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Main Section Body
+              </label>
+              <Textarea
+                rows={3}
+                value={form.section_body}
+                onChange={(e) =>
+                  setForm({ ...form, section_body: e.target.value })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Key Takeaway / Conclusion
+              </label>
+              <Textarea
+                rows={2}
+                value={form.conclusion}
+                onChange={(e) =>
+                  setForm({ ...form, conclusion: e.target.value })
+                }
+              />
+            </div>
+
+            <DbImageUpload
+              label="Article Cover Image (MariaDB File Upload)"
+              imageId={form.image_id}
+              onChange={(image_id) => setForm({ ...form, image_id })}
+            />
+
+            <DbImageUpload
+              label="Author Avatar (MariaDB File Upload)"
+              imageId={form.author_avatar_id}
+              onChange={(author_avatar_id) =>
+                setForm({ ...form, author_avatar_id })
+              }
+            />
+
+            <div className="flex flex-wrap gap-4 pt-1">
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_featured}
+                  onChange={(e) =>
+                    setForm({ ...form, is_featured: e.target.checked })
+                  }
+                />
+                Featured Article
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_published}
+                  onChange={(e) =>
+                    setForm({ ...form, is_published: e.target.checked })
+                  }
+                />
+                Published
+              </label>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button type="submit" variant="gradient" size="sm" className="flex-1">
+                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {editingId ? "Update Post" : "Publish Post"}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="lg:col-span-7 space-y-3">
+        {posts.map((post) => (
+          <Card key={post.id} className="border border-border">
+            <CardContent className="p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  className="w-16 h-12 rounded-lg object-cover border border-border shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-foreground truncate">
+                      {post.title}
+                    </h4>
+                    {post.is_featured && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary/15 text-secondary shrink-0">
+                        <Star className="w-2.5 h-2.5" /> Featured
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {post.category} • {post.date} • {post.author.name}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleEdit(post)}
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => handleDelete(post.id)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

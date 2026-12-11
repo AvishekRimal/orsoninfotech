@@ -1,0 +1,289 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/api";
+import type { ProjectItem } from "@/lib/types";
+
+export function ProjectsManager({
+  projects,
+  onRefresh,
+}: {
+  projects: ProjectItem[];
+  onRefresh: () => void;
+}) {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    title: "",
+    category: "Web Application",
+    description: "",
+    technologies: "",
+    image_id: null as number | null,
+    project_url: "",
+    is_featured: true,
+    display_order: 1,
+    is_active: true,
+  });
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({
+      title: "",
+      category: "Web Application",
+      description: "",
+      technologies: "",
+      image_id: null,
+      project_url: "",
+      is_featured: true,
+      display_order: projects.length + 1,
+      is_active: true,
+    });
+  };
+
+  const handleEdit = (p: ProjectItem) => {
+    setEditingId(p.id);
+    setForm({
+      title: p.title,
+      category: p.category,
+      description: p.description,
+      technologies: p.technologies.join(", "),
+      image_id: p.image_id,
+      project_url: p.project_url || "",
+      is_featured: Boolean(p.is_featured),
+      display_order: p.display_order,
+      is_active: Boolean(p.is_active),
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        ...form,
+        technologies: form.technologies
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      };
+
+      if (editingId) {
+        await apiFetch(`/api/projects/${editingId}`, {
+          method: "PUT",
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        toast({ title: "Project updated" });
+      } else {
+        await apiFetch("/api/projects", {
+          method: "POST",
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        toast({ title: "Project created" });
+      }
+      resetForm();
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description:
+          err instanceof Error ? err.message : "Failed to save project",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await apiFetch(`/api/projects/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      toast({ title: "Project deleted" });
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to delete",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <Card className="lg:col-span-5 border border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">
+            {editingId ? "Edit Project" : "Add Project"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Project Title
+              </label>
+              <Input
+                required
+                placeholder="e.g., FinanceFlow Dashboard"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Category
+              </label>
+              <Input
+                required
+                placeholder="e.g., Web Application"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Description
+              </label>
+              <Textarea
+                required
+                rows={3}
+                value={form.description}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Technologies (comma separated)
+              </label>
+              <Input
+                placeholder="Next.js, Express, TypeScript, MariaDB"
+                value={form.technologies}
+                onChange={(e) =>
+                  setForm({ ...form, technologies: e.target.value })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Project URL (optional)
+              </label>
+              <Input
+                placeholder="https://example.com"
+                value={form.project_url}
+                onChange={(e) =>
+                  setForm({ ...form, project_url: e.target.value })
+                }
+              />
+            </div>
+
+            <DbImageUpload
+              label="Project Cover Image (MariaDB File Upload)"
+              imageId={form.image_id}
+              onChange={(image_id) => setForm({ ...form, image_id })}
+            />
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_featured}
+                  onChange={(e) =>
+                    setForm({ ...form, is_featured: e.target.checked })
+                  }
+                />
+                Featured on Home
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_active}
+                  onChange={(e) =>
+                    setForm({ ...form, is_active: e.target.checked })
+                  }
+                />
+                Active
+              </label>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button type="submit" variant="gradient" size="sm" className="flex-1">
+                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {editingId ? "Update Project" : "Create Project"}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="lg:col-span-7 space-y-3">
+        {projects.map((project) => (
+          <Card key={project.id} className="border border-border">
+            <CardContent className="p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="w-16 h-12 rounded-lg object-cover border border-border shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-foreground truncate">
+                      {project.title}
+                    </h4>
+                    {project.is_featured && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary/15 text-secondary shrink-0">
+                        <Star className="w-2.5 h-2.5" /> Featured
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {project.category} • {project.technologies.join(", ")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => handleEdit(project)}
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => handleDelete(project.id)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

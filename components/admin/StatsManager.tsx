@@ -1,0 +1,248 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
+import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/api";
+import type { HeroStat } from "@/lib/types";
+
+export function StatsManager({
+  stats,
+  onRefresh,
+}: {
+  stats: HeroStat[];
+  onRefresh: () => void;
+}) {
+  const { toast } = useToast();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    label: "",
+    value: 0,
+    suffix: "+",
+    icon_name: "Rocket",
+    display_order: 1,
+    is_active: true,
+  });
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({
+      label: "",
+      value: 0,
+      suffix: "+",
+      icon_name: "Rocket",
+      display_order: stats.length + 1,
+      is_active: true,
+    });
+  };
+
+  const handleEdit = (stat: HeroStat) => {
+    setEditingId(stat.id);
+    setForm({
+      label: stat.label,
+      value: stat.value,
+      suffix: stat.suffix,
+      icon_name: stat.icon_name,
+      display_order: stat.display_order,
+      is_active: Boolean(stat.is_active),
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingId) {
+        await apiFetch(`/api/stats/${editingId}`, {
+          method: "PUT",
+          credentials: "include",
+          body: JSON.stringify(form),
+        });
+        toast({ title: "Hero stat updated" });
+      } else {
+        await apiFetch("/api/stats", {
+          method: "POST",
+          credentials: "include",
+          body: JSON.stringify(form),
+        });
+        toast({ title: "Hero stat created" });
+      }
+      resetForm();
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to save stat",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await apiFetch(`/api/stats/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      toast({ title: "Stat deleted" });
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err instanceof Error ? err.message : "Failed to delete",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <Card className="lg:col-span-5 border border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-bold">
+            {editingId ? "Edit Hero Stat" : "Add Hero Stat"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Label</label>
+              <Input
+                required
+                placeholder="e.g., Projects Delivered"
+                value={form.label}
+                onChange={(e) => setForm({ ...form, label: e.target.value })}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Numeric Value
+                </label>
+                <Input
+                  type="number"
+                  required
+                  value={form.value}
+                  onChange={(e) =>
+                    setForm({ ...form, value: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Suffix
+                </label>
+                <Input
+                  placeholder="+ or %"
+                  value={form.suffix}
+                  onChange={(e) => setForm({ ...form, suffix: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold mb-1">Icon</label>
+                <select
+                  value={form.icon_name}
+                  onChange={(e) =>
+                    setForm({ ...form, icon_name: e.target.value })
+                  }
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  {AVAILABLE_ICON_NAMES.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">
+                  Order
+                </label>
+                <Input
+                  type="number"
+                  value={form.display_order}
+                  onChange={(e) =>
+                    setForm({ ...form, display_order: Number(e.target.value) })
+                  }
+                />
+              </div>
+            </div>
+
+            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) =>
+                  setForm({ ...form, is_active: e.target.checked })
+                }
+                className="rounded"
+              />
+              Visible on Home Hero
+            </label>
+
+            <div className="flex gap-2 pt-2">
+              <Button type="submit" variant="gradient" size="sm" className="flex-1">
+                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {editingId ? "Update Stat" : "Create Stat"}
+              </Button>
+              {editingId && (
+                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
+                  <X className="w-3.5 h-3.5" />
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="lg:col-span-7 space-y-3">
+        {stats.map((stat) => (
+          <Card key={stat.id} className="border border-border">
+            <CardContent className="p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-secondary/12 flex items-center justify-center shrink-0">
+                  <DynamicIcon name={stat.icon_name} className="w-5 h-5 text-secondary" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-extrabold text-foreground">
+                      {stat.value}
+                      {stat.suffix}
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {stat.label}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Order: {stat.display_order} • {stat.is_active ? "Active" : "Hidden"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="icon" onClick={() => handleEdit(stat)}>
+                  <Pencil className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => handleDelete(stat.id)}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

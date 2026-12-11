@@ -5,23 +5,28 @@ import FeaturedProjects from "@/components/sections/FeaturedProjects";
 import FeaturedTraining from "@/components/sections/FeaturedTraining";
 import LatestBlogPosts from "@/components/sections/LatestBlogPosts";
 import CTA from "@/components/sections/CTA";
+import { fetchHomeData } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Orson InfoTech - Innovative Software Solutions",
-  description: "Orson InfoTech delivers cutting-edge software development solutions. Web apps, mobile apps, cloud solutions to transform your business.",
+  description:
+    "Orson InfoTech delivers cutting-edge software development solutions. Web apps, mobile apps, cloud solutions, and IT training to transform your business.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { stats, services, featuredProjects, featuredCourses, latestPosts } =
+    await fetchHomeData();
+
   return (
     <div className="min-h-screen bg-background">
-      <main>
-        <Hero />
-        <Services />
-        <FeaturedProjects />
-        <FeaturedTraining />
-        <LatestBlogPosts />
-        <CTA />
-      </main>
+      <Hero stats={stats} />
+      <Services services={services} />
+      <FeaturedProjects projects={featuredProjects} />
+      <FeaturedTraining courses={featuredCourses} />
+      <LatestBlogPosts posts={latestPosts} />
+      <CTA />
     </div>
   );
 }

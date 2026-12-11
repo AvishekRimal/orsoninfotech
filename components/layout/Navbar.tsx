@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import Image from "next/image";
 
 const navLinks = [
@@ -21,8 +22,12 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/60 bg-background/85 backdrop-blur-md transition-all">
+    <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-border/70 transition-colors">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-18">
           {/* Logo */}
@@ -42,22 +47,25 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive =
+                link.href === "/"
+                  ? pathname === "/"
+                  : pathname?.startsWith(link.href);
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                  className={`relative px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
                     isActive
-                      ? "text-primary font-semibold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      ? "text-secondary font-semibold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >
                   {link.name}
                   {isActive && (
                     <motion.div
                       layoutId="activeNavTab"
-                      className="absolute inset-0 bg-muted rounded-lg -z-10"
+                      className="absolute inset-0 bg-secondary/10 border border-secondary/20 rounded-xl -z-10"
                       transition={{ type: "spring", stiffness: 350, damping: 30 }}
                     />
                   )}
@@ -66,29 +74,34 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* CTA Button */}
-          <div className="hidden md:block">
-            <Button variant="gradient" size="sm" className="text-xs sm:text-sm shadow-sm" asChild>
-              <Link href="/contact">Get Started</Link>
+          {/* Desktop Controls: Theme Toggle + Uniform CTA */}
+          <div className="hidden md:flex items-center gap-2.5">
+            <ThemeToggle />
+            <Button variant="gradient" size="sm" asChild>
+              <Link href="/contact">
+                Get Started
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </Button>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 rounded-lg hover:bg-muted/80 text-foreground transition-colors"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? (
-              <X className="w-5 h-5" />
-            ) : (
-              <Menu className="w-5 h-5" />
-            )}
-          </button>
+          {/* Mobile Controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle menu"
+            >
+              {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -96,41 +109,53 @@ const Navbar = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border shadow-elevated"
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border shadow-elevated overflow-hidden"
           >
-            <div className="container mx-auto px-4 py-3 flex flex-col gap-1">
-              {navLinks.map((link, index) => (
-                <motion.div
-                  key={link.name}
-                  initial={{ opacity: 0, x: -15 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <Link
-                    href={link.href}
-                    onClick={() => setIsOpen(false)}
-                    className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      pathname === link.href
-                        ? "text-primary bg-muted font-semibold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }`}
+            <div className="container mx-auto px-4 py-4 flex flex-col gap-1.5">
+              {navLinks.map((link, index) => {
+                const isActive =
+                  link.href === "/"
+                    ? pathname === "/"
+                    : pathname?.startsWith(link.href);
+                return (
+                  <motion.div
+                    key={link.name}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.04 }}
                   >
-                    {link.name}
-                  </Link>
-                </motion.div>
-              ))}
-              <motion.div
-                initial={{ opacity: 0, x: -15 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: navLinks.length * 0.05 }}
-                className="pt-2 pb-1"
-              >
-                <Button variant="gradient" size="sm" className="w-full text-xs" asChild>
-                  <Link href="/contact" onClick={() => setIsOpen(false)}>
-                    Get Started
+                    <Link
+                      href={link.href}
+                      onClick={() => setIsOpen(false)}
+                      className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                        isActive
+                          ? "text-secondary bg-secondary/10 border border-secondary/20 font-semibold"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      }`}
+                    >
+                      <span>{link.name}</span>
+                      {isActive && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
+                      )}
+                    </Link>
+                  </motion.div>
+                );
+              })}
+
+              <div className="pt-2 mt-1 border-t border-border/60 grid grid-cols-2 gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/admin" onClick={() => setIsOpen(false)}>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Admin CMS
                   </Link>
                 </Button>
-              </motion.div>
+                <Button variant="gradient" size="sm" asChild>
+                  <Link href="/contact" onClick={() => setIsOpen(false)}>
+                    Get Started
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
+              </div>
             </div>
           </motion.div>
         )}

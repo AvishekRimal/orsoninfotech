@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { apiFetch } from "@/lib/api";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -19,7 +20,9 @@ export default function ContactPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -29,36 +32,24 @@ export default function ContactPage() {
     setIsLoading(true);
 
     try {
-      const form = new FormData();
-      form.append("name", formData.name);
-      form.append("email", formData.email);
-      form.append("subject", formData.subject);
-      form.append("message", formData.message);
-      form.append("_captcha", "false");
-
-      const res = await fetch("https://formsubmit.co/ajax/avishek.rimal2002@gmail.com", {
+      await apiFetch("/api/contact", {
         method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: form,
+        body: JSON.stringify(formData),
       });
 
-      const result = await res.json();
-
-      if (result.success === "true" || res.ok) {
-        toast({
-          title: "Message Sent!",
-          description: "Thank you for your message. I'll get back to you soon!",
-        });
-        setFormData({ name: "", email: "", subject: "", message: "" });
-      } else {
-        throw new Error("Failed to send message.");
-      }
-    } catch (error) {
+      toast({
+        title: "Message Sent!",
+        description:
+          "Thank you for reaching out to Orson InfoTech. We'll respond shortly!",
+      });
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (err) {
       toast({
         title: "Error!",
-        description: "Something went wrong while sending your message.",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Something went wrong while sending your message.",
         variant: "destructive",
       });
     } finally {
@@ -70,29 +61,25 @@ export default function ContactPage() {
     {
       icon: Mail,
       label: "Email",
-      value: "avishek.rimal2002@gmail.com",
-      href: "mailto:avishek.rimal2002@gmail.com",
+      value: "infotech.orson@gmail.com",
+      href: "mailto:infotech.orson@gmail.com",
     },
     {
       icon: Phone,
       label: "Phone",
-      value: "+977 9841177198",
-      href: "tel:+9779841177198",
+      value: "+977 9802111635",
+      href: "tel:+9779802111635",
     },
     {
       icon: MapPin,
       label: "Location",
-      value: "Kathmandu, Nepal",
+      value: "Shantinagar-31, Kathmandu, Nepal",
       href: "#",
     },
   ];
 
   const socialLinks = [
-    {
-      icon: Github,
-      label: "GitHub",
-      href: "https://github.com/avishekrimal",
-    },
+    { icon: Github, label: "GitHub", href: "https://github.com/avishekrimal" },
     {
       icon: Linkedin,
       label: "LinkedIn",
@@ -107,8 +94,7 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="pt-20">
-        {/* Header Hero */}
+      <div className="pt-20">
         <section className="py-12 sm:py-16 md:py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">
@@ -134,16 +120,15 @@ export default function ContactPage() {
                 transition={{ delay: 0.2 }}
                 className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed"
               >
-                I&apos;m always excited to discuss new opportunities, collaborate on interesting projects, or just have a chat about technology and development.
+                We&apos;re always excited to discuss new opportunities, collaborate on impactful software projects, or assist with your training needs.
               </motion.p>
             </div>
           </div>
         </section>
 
-        {/* Contact Section */}
         <section className="pb-16 sm:pb-20 lg:pb-24">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-12 items-start">
+            <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-start">
               {/* Contact Info */}
               <div className="space-y-8">
                 <div>
@@ -151,21 +136,29 @@ export default function ContactPage() {
                     Let&apos;s Start a Conversation
                   </h3>
                   <p className="text-muted-foreground leading-relaxed mb-6">
-                    Whether you have a project in mind, need technical consultation, or just want to connect, I&apos;d love to hear from you. Feel free to reach out through any of the channels below.
+                    Whether you have a project in mind, need technical consultation, or want to enroll in a training program, reach out through any channel below.
                   </p>
                 </div>
 
                 <div className="space-y-4">
                   {contactInfo.map((contact) => (
-                    <Card key={contact.label} className="border border-border/80 shadow-xs hover:shadow-card transition-all duration-300">
+                    <Card
+                      key={contact.label}
+                      className="border border-border shadow-xs hover:shadow-card transition-all duration-300"
+                    >
                       <CardContent className="p-5">
-                        <a href={contact.href} className="flex items-center space-x-4 group">
-                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors duration-300">
-                            <contact.icon className="w-5 h-5 text-primary" />
+                        <a
+                          href={contact.href}
+                          className="flex items-center space-x-4 group"
+                        >
+                          <div className="w-12 h-12 rounded-xl bg-secondary/12 flex items-center justify-center group-hover:bg-secondary/20 transition-colors duration-300">
+                            <contact.icon className="w-5 h-5 text-secondary" />
                           </div>
                           <div>
-                            <p className="text-xs text-muted-foreground">{contact.label}</p>
-                            <p className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors duration-300">
+                            <p className="text-xs text-muted-foreground">
+                              {contact.label}
+                            </p>
+                            <p className="font-semibold text-sm sm:text-base text-foreground group-hover:text-secondary transition-colors duration-300">
                               {contact.value}
                             </p>
                           </div>
@@ -175,20 +168,22 @@ export default function ContactPage() {
                   ))}
                 </div>
 
-                {/* Social */}
                 <div>
-                  <h4 className="text-base font-semibold mb-4 text-foreground">Follow Me</h4>
-                  <div className="flex space-x-4">
+                  <h4 className="text-base font-semibold mb-4 text-foreground">
+                    Follow Us
+                  </h4>
+                  <div className="flex space-x-3">
                     {socialLinks.map((social) => (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-all duration-300 hover:scale-110"
-                      >
-                        <social.icon className="w-5 h-5" />
-                      </a>
+                      <Button key={social.label} variant="outline" size="icon" asChild>
+                        <a
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={social.label}
+                        >
+                          <social.icon className="w-4 h-4" />
+                        </a>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -197,13 +192,18 @@ export default function ContactPage() {
               {/* Contact Form Card */}
               <Card className="border border-border shadow-elevated">
                 <CardHeader>
-                  <CardTitle className="text-2xl font-bold">Send Message</CardTitle>
+                  <CardTitle className="text-2xl font-bold">
+                    Send Message
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid md:grid-cols-2 gap-5">
                       <div>
-                        <label htmlFor="name" className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground">
+                        <label
+                          htmlFor="name"
+                          className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground"
+                        >
                           Name *
                         </label>
                         <Input
@@ -217,7 +217,10 @@ export default function ContactPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="email" className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground">
+                        <label
+                          htmlFor="email"
+                          className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground"
+                        >
                           Email *
                         </label>
                         <Input
@@ -234,7 +237,10 @@ export default function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="subject" className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground">
+                      <label
+                        htmlFor="subject"
+                        className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground"
+                      >
                         Subject *
                       </label>
                       <Input
@@ -249,7 +255,10 @@ export default function ContactPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="message" className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground">
+                      <label
+                        htmlFor="message"
+                        className="block text-xs sm:text-sm font-medium mb-1.5 text-foreground"
+                      >
                         Message *
                       </label>
                       <Textarea
@@ -264,15 +273,18 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    <Button type="submit" variant="gradient" size="lg" className="w-full text-xs sm:text-sm font-semibold shadow-md" disabled={isLoading}>
+                    <Button
+                      type="submit"
+                      variant="gradient"
+                      size="lg"
+                      className="w-full"
+                      disabled={isLoading}
+                    >
                       {isLoading ? (
-                        <div className="flex items-center justify-center">
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                          Sending...
-                        </div>
+                        "Sending..."
                       ) : (
                         <>
-                          <Send className="w-4 h-4 mr-2" />
+                          <Send className="w-4 h-4" />
                           Send Message
                         </>
                       )}
@@ -283,7 +295,7 @@ export default function ContactPage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }
