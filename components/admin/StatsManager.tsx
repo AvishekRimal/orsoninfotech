@@ -6,19 +6,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
+import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import type { HeroStat } from "@/lib/types";
 
 export function StatsManager({
   stats,
+  heroImageId,
+  heroImageUrl,
   onRefresh,
 }: {
   stats: HeroStat[];
+  heroImageId: number | null;
+  heroImageUrl: string;
   onRefresh: () => void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [savingHeroImage, setSavingHeroImage] = useState(false);
   const [form, setForm] = useState({
     label: "",
     value: "",
@@ -110,8 +116,64 @@ export function StatsManager({
     }
   };
 
+  const handleHeroImageChange = async (newImageId: number | null) => {
+    setSavingHeroImage(true);
+    try {
+      await apiFetch("/api/settings/hero", {
+        method: "PUT",
+        credentials: "include",
+        body: JSON.stringify({ image_id: newImageId }),
+      });
+      toast({
+        title: newImageId ? "Hero image updated" : "Hero image reset to default",
+      });
+      onRefresh();
+    } catch (err) {
+      toast({
+        title: "Error",
+        description:
+          err instanceof Error ? err.message : "Failed to update hero image",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingHeroImage(false);
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div className="space-y-6">
+      <Card className="border border-border">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-bold">
+            Home Hero Right-Side Image (Dynamic MariaDB Media)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div className="md:col-span-4">
+            <div className="relative h-28 rounded-xl overflow-hidden border border-border bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={heroImageUrl}
+                alt="Active Hero Visual"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-8">
+            <DbImageUpload
+              label={
+                savingHeroImage
+                  ? "Saving hero banner..."
+                  : "Upload Hero Banner Image (Stored in MariaDB)"
+              }
+              imageId={heroImageId}
+              onChange={handleHeroImageChange}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <Card className="lg:col-span-5 border border-border">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
@@ -260,6 +322,7 @@ export function StatsManager({
             </CardContent>
           </Card>
         ))}
+      </div>
       </div>
     </div>
   );

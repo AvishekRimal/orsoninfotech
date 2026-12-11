@@ -8,12 +8,12 @@ import Link from "next/link";
 const CTA = () => {
   return (
     <section className="py-10 sm:py-14 lg:py-16">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-30px" }}
-          className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0F2742] via-[#173B66] to-[#2563EB] p-6 sm:p-10 md:p-14 overflow-hidden shadow-elevated"
+          className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0F2742] via-[#173B66] to-[#2563EB] p-6 sm:p-10 md:p-12 overflow-hidden shadow-elevated"
         >
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-15 pointer-events-none">
@@ -22,10 +22,10 @@ const CTA = () => {
           </div>
 
           <div className="relative z-10 max-w-2xl mx-auto text-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mb-3 sm:mb-4 tracking-tight leading-snug">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mb-2.5 sm:mb-3 tracking-tight leading-snug">
               Ready to Start Your Next Project?
             </h2>
-            <p className="text-white/85 text-sm sm:text-base mb-6 sm:mb-8 leading-relaxed max-w-xl mx-auto">
+            <p className="text-white/85 text-xs sm:text-sm md:text-base mb-5 sm:mb-7 leading-relaxed max-w-xl mx-auto">
               Let&apos;s collaborate to bring your vision to life. Our engineering team is ready to deliver world-class solutions.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">

@@ -16,8 +16,15 @@ const FALLBACK_STATS: HeroStat[] = [
   { id: 4, icon_name: "Star", value: 98, suffix: "%", label: "Client Satisfaction", display_order: 4, is_active: true },
 ];
 
-export default function Hero({ stats }: { stats: HeroStat[] }) {
+export default function Hero({
+  stats,
+  heroImage = "/banner.png",
+}: {
+  stats: HeroStat[];
+  heroImage?: string;
+}) {
   const displayStats = stats.length > 0 ? stats : FALLBACK_STATS;
+  const resolvedHeroImage = heroImage || "/banner.png";
 
   return (
     <section className="relative bg-background text-foreground overflow-hidden pt-24 sm:pt-32 lg:pt-36 pb-12 sm:pb-16 lg:pb-20 font-sans transition-colors">
@@ -36,7 +43,7 @@ export default function Hero({ stats }: { stats: HeroStat[] }) {
         className="absolute top-10 left-0 w-[340px] sm:w-[480px] h-[340px] sm:h-[480px] bg-gradient-to-br from-blue-600/12 via-indigo-400/5 to-transparent rounded-full blur-[120px] pointer-events-none -z-10"
       />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-[1440px] relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* LEFT CONTENT */}
           <div className="lg:col-span-6 flex flex-col justify-center text-left space-y-5">
@@ -101,18 +108,28 @@ export default function Hero({ stats }: { stats: HeroStat[] }) {
               transition={{ duration: 0.7, delay: 0.25 }}
               className="relative w-full max-w-xl lg:max-w-full flex items-center justify-center"
             >
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/20 via-sky-400/10 to-transparent blur-[80px] rounded-full pointer-events-none -z-10" />
-              <div className="relative w-full overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-2 sm:p-3 shadow-card">
+              {/* Ambient Glow Behind Visual */}
+              <div className="absolute -inset-6 bg-gradient-to-tr from-blue-500/25 via-sky-400/15 to-indigo-500/15 blur-3xl rounded-full pointer-events-none -z-10" />
+
+              {/* Seamless Radial-Masked Container */}
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative w-full overflow-hidden rounded-3xl [mask-image:radial-gradient(ellipse_92%_88%_at_50%_50%,#000_60%,transparent_100%)]"
+              >
                 <Image
-                  src="/banner.png"
-                  alt="Modern software development dashboard displayed on a laptop"
+                  src={resolvedHeroImage}
+                  alt="Modern software engineering visual showcase"
                   width={1200}
                   height={800}
                   priority
                   unoptimized
-                  className="w-full h-auto object-contain rounded-xl drop-shadow-[0_20px_40px_rgba(37,99,235,0.18)]"
+                  className="w-full h-auto max-h-[460px] object-cover scale-[1.02] select-none"
                 />
-              </div>
+                {/* Soft edge blend overlays into page background */}
+                <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/85 via-transparent to-background/25" />
+                <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-background/55 via-transparent to-background/35" />
+              </motion.div>
             </motion.div>
           </div>
         </div>

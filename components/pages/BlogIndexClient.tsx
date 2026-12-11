@@ -41,43 +41,43 @@ export default function BlogIndexClient({
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="pt-20">
+      <div className="pt-24 sm:pt-28">
         {/* Hero */}
-        <section className="py-12 sm:py-16 md:py-20 relative overflow-hidden">
+        <section className="pt-2 pb-8 sm:pb-10 relative overflow-hidden">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-secondary/10 via-background to-background pointer-events-none" />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="max-w-2xl mx-auto text-center">
               <motion.span
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-3"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-2.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Engineering Insights & Trends
               </motion.span>
               <motion.h1
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground leading-tight"
+                transition={{ delay: 0.08 }}
+                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight"
               >
                 Orson InfoTech <span className="gradient-text">Blog</span>
               </motion.h1>
               <motion.p
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto"
+                transition={{ delay: 0.16 }}
+                className="mt-2.5 text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto"
               >
                 Explore articles on cloud architecture, AI workflows, web performance, cybersecurity, and modern software craftsmanship.
               </motion.p>
 
               {/* Search Bar */}
               <motion.div
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="mt-6 sm:mt-8 max-w-xl mx-auto relative"
+                transition={{ delay: 0.22 }}
+                className="mt-5 sm:mt-6 max-w-xl mx-auto relative"
               >
                 <div className="relative flex items-center">
                   <Search className="absolute left-3.5 w-4 h-4 text-muted-foreground pointer-events-none" />
@@ -86,7 +86,7 @@ export default function BlogIndexClient({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by title, topic, or tag..."
-                    className="w-full pl-10 pr-16 py-3 rounded-xl bg-card border border-border focus:border-secondary focus:ring-2 focus:ring-secondary/20 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none shadow-sm transition-all"
+                    className="w-full pl-10 pr-16 py-2.5 rounded-xl bg-card border border-border focus:border-secondary focus:ring-2 focus:ring-secondary/20 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none shadow-sm transition-all"
                   />
                   {searchQuery && (
                     <Button
@@ -94,7 +94,7 @@ export default function BlogIndexClient({
                       variant="ghost"
                       size="sm"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-1.5 h-8 px-2.5 text-xs"
+                      className="absolute right-1.5 h-7 px-2.5 text-xs"
                     >
                       Clear
                     </Button>
@@ -103,8 +103,8 @@ export default function BlogIndexClient({
               </motion.div>
             </div>
 
-            {/* Category Pills (Horizontal Scroll on Mobile) */}
-            <div className="mt-8 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 max-w-4xl md:mx-auto">
+            {/* Category Pills */}
+            <div className="mt-6 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 max-w-4xl md:mx-auto">
               {categories.map((category) => (
                 <Button
                   key={category}
@@ -112,7 +112,7 @@ export default function BlogIndexClient({
                   size="sm"
                   variant={selectedCategory === category ? "gradient" : "outline"}
                   onClick={() => setSelectedCategory(category)}
-                  className="shrink-0"
+                  className="shrink-0 h-8 text-xs"
                 >
                   {category}
                 </Button>
@@ -123,32 +123,32 @@ export default function BlogIndexClient({
 
         {/* Featured Post Banner */}
         {!searchQuery && selectedCategory === "All" && featuredPost && (
-          <section className="pb-8 sm:pb-12">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <section className="pb-8 sm:pb-10">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
               <motion.div
-                initial={{ opacity: 0, y: 25 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-border bg-card shadow-elevated grid grid-cols-1 lg:grid-cols-12 gap-0"
+                className="group relative rounded-2xl overflow-hidden border border-border bg-card shadow-elevated grid grid-cols-1 lg:grid-cols-12 gap-0"
               >
-                <div className="lg:col-span-7 relative h-56 sm:h-72 md:h-80 lg:h-auto lg:min-h-[380px] overflow-hidden bg-muted">
+                <div className="lg:col-span-6 relative h-52 sm:h-64 lg:h-auto lg:min-h-[300px] overflow-hidden bg-muted">
                   <Image
                     src={featuredPost.image}
                     alt={featuredPost.title}
                     fill
                     priority
                     unoptimized
-                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute top-3 left-3 z-10">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-secondary text-white shadow-sm">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-secondary text-white shadow-sm">
                       Featured Article
                     </span>
                   </div>
                 </div>
-                <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-card">
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2.5">
+                <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-center bg-card">
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
                     <span className="font-semibold text-secondary uppercase tracking-wider">
                       {featuredPost.category}
                     </span>
@@ -158,12 +158,12 @@ export default function BlogIndexClient({
                       {featuredPost.readTime}
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground group-hover:text-secondary transition-colors mb-3 leading-snug">
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground group-hover:text-secondary transition-colors mb-2.5 leading-snug">
                     <Link href={`/blog/${featuredPost.slug}`}>
                       {featuredPost.title}
                     </Link>
                   </h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-6 line-clamp-3">
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-5 line-clamp-3">
                     {featuredPost.excerpt}
                   </p>
                   <div className="flex items-center justify-between pt-4 border-t border-border/50">
@@ -199,10 +199,10 @@ export default function BlogIndexClient({
         )}
 
         {/* Blog Post Grid */}
-        <section className="pb-16 sm:pb-20 lg:pb-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-6 sm:mb-8">
-              <h3 className="text-lg sm:text-xl font-bold text-foreground">
+        <section className="pb-12 sm:pb-16 lg:pb-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="flex items-center justify-between mb-5 sm:mb-6">
+              <h3 className="text-base sm:text-lg font-bold text-foreground">
                 {selectedCategory === "All"
                   ? "All Articles"
                   : `${selectedCategory} Articles`}
@@ -255,7 +255,7 @@ export default function BlogIndexClient({
                       className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-secondary/40 hover:shadow-elevated transition-all duration-300 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-44 sm:h-48 overflow-hidden bg-muted">
+                        <div className="relative h-40 sm:h-44 overflow-hidden bg-muted">
                           <Image
                             src={post.image}
                             alt={post.title}
@@ -271,8 +271,8 @@ export default function BlogIndexClient({
                           </div>
                         </div>
 
-                        <div className="p-5 sm:p-6">
-                          <div className="flex items-center gap-2.5 text-[11px] sm:text-xs text-muted-foreground mb-2">
+                        <div className="p-4 sm:p-5">
+                          <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground mb-1.5">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
                               {post.date}
@@ -284,11 +284,11 @@ export default function BlogIndexClient({
                             </span>
                           </div>
 
-                          <h4 className="text-base sm:text-lg font-bold text-foreground leading-snug group-hover:text-secondary transition-colors mb-2">
+                          <h4 className="text-sm sm:text-base font-bold text-foreground leading-snug group-hover:text-secondary transition-colors mb-1.5">
                             <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                           </h4>
 
-                          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                             {post.excerpt}
                           </p>
                         </div>

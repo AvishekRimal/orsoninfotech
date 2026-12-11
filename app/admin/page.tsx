@@ -44,6 +44,8 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>("stats");
   const [loadingData, setLoadingData] = useState(false);
 
+  const [heroImageId, setHeroImageId] = useState<number | null>(null);
+  const [heroImageUrl, setHeroImageUrl] = useState<string>("/banner.png");
   const [stats, setStats] = useState<HeroStat[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -65,6 +67,7 @@ export default function AdminDashboardPage() {
         teamRes,
         inqRes,
         msgRes,
+        heroRes,
       ] = await Promise.all([
         apiFetch<{ stats: HeroStat[] }>("/api/stats?all=true", {
           credentials: "include",
@@ -90,6 +93,10 @@ export default function AdminDashboardPage() {
         apiFetch<{ messages: ContactMessageItem[] }>("/api/contact", {
           credentials: "include",
         }),
+        apiFetch<{ hero_image_id: number | null; hero_image_url: string }>(
+          "/api/settings/hero",
+          { credentials: "include" }
+        ),
       ]);
 
       setStats(statsRes.stats);
@@ -100,6 +107,8 @@ export default function AdminDashboardPage() {
       setTeam(teamRes.team);
       setInquiries(inqRes.inquiries);
       setMessages(msgRes.messages);
+      setHeroImageId(heroRes.hero_image_id);
+      setHeroImageUrl(heroRes.hero_image_url);
     } finally {
       setLoadingData(false);
     }
@@ -244,7 +253,12 @@ export default function AdminDashboardPage() {
 
         {/* Tab Views */}
         {activeTab === "stats" && (
-          <StatsManager stats={stats} onRefresh={loadAllData} />
+          <StatsManager
+            stats={stats}
+            heroImageId={heroImageId}
+            heroImageUrl={heroImageUrl}
+            onRefresh={loadAllData}
+          />
         )}
         {activeTab === "services" && (
           <ServicesManager services={services} onRefresh={loadAllData} />

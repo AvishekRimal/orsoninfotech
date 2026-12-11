@@ -36,33 +36,33 @@ const values = [
 export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
   return (
     <div className="min-h-screen bg-background">
-      <div className="pt-20">
+      <div className="pt-24 sm:pt-28">
         {/* Hero */}
-        <section className="py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
+        <section className="pt-2 pb-8 sm:pb-10">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="max-w-2xl mx-auto text-center">
               <motion.span
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-3"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-2.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 About Us
               </motion.span>
               <motion.h1
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mt-2 mb-4 text-foreground leading-tight"
+                transition={{ delay: 0.08 }}
+                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2.5 text-foreground leading-tight"
               >
                 Building the Future of{" "}
                 <span className="gradient-text">Digital Innovation</span>
               </motion.h1>
               <motion.p
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto"
+                transition={{ delay: 0.16 }}
+                className="text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto"
               >
                 Founded in 2016, Orson InfoTech has been at the forefront of software development,
                 helping businesses transform their ideas into powerful, scalable digital solutions.
@@ -72,36 +72,36 @@ export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
         </section>
 
         {/* Values */}
-        <section className="py-12 sm:py-16 bg-muted/30">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-xl mx-auto mb-10 sm:mb-12">
+        <section className="py-10 sm:py-12 bg-muted/30">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="text-center max-w-xl mx-auto mb-7 sm:mb-9">
               <motion.h2
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground"
+                className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground"
               >
                 Our Core Values
               </motion.h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {values.map((value, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, y: 25 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-30px" }}
-                  transition={{ delay: index * 0.08 }}
-                  whileHover={{ y: -5, scale: 1.01 }}
-                  className="bg-card rounded-2xl p-6 border border-border text-center hover:shadow-elevated hover:border-secondary/40 transition-all duration-300 flex flex-col items-center"
+                  viewport={{ once: true, margin: "-20px" }}
+                  transition={{ delay: index * 0.06 }}
+                  whileHover={{ y: -4 }}
+                  className="bg-card rounded-xl p-5 border border-border text-center hover:shadow-elevated hover:border-secondary/40 transition-all duration-300 flex flex-col items-center"
                 >
-                  <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center mb-4 shadow-sm">
-                    <value.icon className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center mb-3 shadow-sm">
+                    <value.icon className="w-5 h-5 text-white" />
                   </div>
-                  <h3 className="text-lg font-bold mb-2 text-foreground">
+                  <h3 className="text-base font-bold mb-1.5 text-foreground">
                     {value.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     {value.description}
                   </p>
                 </motion.div>
@@ -111,23 +111,23 @@ export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
         </section>
 
         {/* Team */}
-        <section className="py-12 sm:py-16 lg:py-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-xl mx-auto mb-10 sm:mb-12">
+        <section className="py-10 sm:py-14">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="text-center max-w-xl mx-auto mb-7 sm:mb-9">
               <motion.span
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-xs sm:text-sm font-semibold text-secondary uppercase tracking-wider"
+                className="text-xs font-semibold text-secondary uppercase tracking-wider"
               >
                 Our Team
               </motion.span>
               <motion.h2
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="text-2xl sm:text-3xl md:text-4xl font-bold mt-2 text-foreground"
+                transition={{ delay: 0.08 }}
+                className="text-xl sm:text-2xl md:text-3xl font-bold mt-1.5 text-foreground"
               >
                 Meet the Experts
               </motion.h2>

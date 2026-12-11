@@ -94,31 +94,31 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="pt-20">
-        <section className="py-12 sm:py-16 md:py-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
+      <div className="pt-24 sm:pt-28">
+        <section className="pt-2 pb-8 sm:pb-10">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="max-w-2xl mx-auto text-center">
               <motion.span
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-3"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-secondary/10 text-secondary uppercase tracking-wider mb-2.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Contact Us
               </motion.span>
               <motion.h1
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mt-2 mb-4 text-foreground leading-tight"
+                transition={{ delay: 0.08 }}
+                className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-2.5 text-foreground leading-tight"
               >
                 Get In <span className="gradient-text">Touch</span>
               </motion.h1>
               <motion.p
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed"
+                transition={{ delay: 0.16 }}
+                className="text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed"
               >
                 We&apos;re always excited to discuss new opportunities, collaborate on impactful software projects, or assist with your training needs.
               </motion.p>
@@ -126,39 +126,39 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <section className="pb-16 sm:pb-20 lg:pb-24">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-start">
+        <section className="pb-12 sm:pb-16 lg:pb-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-start">
               {/* Contact Info */}
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <div>
-                  <h3 className="text-2xl font-bold mb-4 text-foreground">
+                  <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">
                     Let&apos;s Start a Conversation
                   </h3>
-                  <p className="text-muted-foreground leading-relaxed mb-6">
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     Whether you have a project in mind, need technical consultation, or want to enroll in a training program, reach out through any channel below.
                   </p>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {contactInfo.map((contact) => (
                     <Card
                       key={contact.label}
                       className="border border-border shadow-xs hover:shadow-card transition-all duration-300"
                     >
-                      <CardContent className="p-5">
+                      <CardContent className="p-4">
                         <a
                           href={contact.href}
-                          className="flex items-center space-x-4 group"
+                          className="flex items-center space-x-3.5 group"
                         >
-                          <div className="w-12 h-12 rounded-xl bg-secondary/12 flex items-center justify-center group-hover:bg-secondary/20 transition-colors duration-300">
-                            <contact.icon className="w-5 h-5 text-secondary" />
+                          <div className="w-10 h-10 rounded-xl bg-secondary/12 flex items-center justify-center group-hover:bg-secondary/20 transition-colors duration-300 shrink-0">
+                            <contact.icon className="w-4 h-4 text-secondary" />
                           </div>
                           <div>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground">
                               {contact.label}
                             </p>
-                            <p className="font-semibold text-sm sm:text-base text-foreground group-hover:text-secondary transition-colors duration-300">
+                            <p className="font-semibold text-xs sm:text-sm text-foreground group-hover:text-secondary transition-colors duration-300">
                               {contact.value}
                             </p>
                           </div>
@@ -191,8 +191,8 @@ export default function ContactPage() {
 
               {/* Contact Form Card */}
               <Card className="border border-border shadow-elevated">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg sm:text-xl font-bold">
                     Send Message
                   </CardTitle>
                 </CardHeader>

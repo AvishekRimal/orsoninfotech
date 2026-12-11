@@ -13,6 +13,7 @@ import coursesRoutes from "./routes/courses";
 import blogsRoutes from "./routes/blogs";
 import teamRoutes from "./routes/team";
 import inquiriesRoutes from "./routes/inquiries";
+import settingsRoutes from "./routes/settings";
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use("/api/projects", projectsRoutes);
 app.use("/api/courses", coursesRoutes);
 app.use("/api/blogs", blogsRoutes);
 app.use("/api/team", teamRoutes);
+app.use("/api/settings", settingsRoutes);
 app.use("/api", inquiriesRoutes);
 
 // Multer & global error handler

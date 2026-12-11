@@ -54,10 +54,10 @@ router.get("/", async (req: Request, res: Response) => {
     }
     if (search) {
       conditions.push(
-        "(title LIKE ? OR description LIKE ? OR category LIKE ?)"
+        "(title LIKE ? OR description LIKE ? OR category LIKE ? OR CAST(highlights AS CHAR) LIKE ?)"
       );
       const pattern = `%${search}%`;
-      params.push(pattern, pattern, pattern);
+      params.push(pattern, pattern, pattern, pattern);
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";

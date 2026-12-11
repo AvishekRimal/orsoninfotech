@@ -118,7 +118,7 @@ router.get("/:id", async (req: Request, res: Response) => {
 
     res.setHeader("Content-Type", file.mime_type);
     res.setHeader("Content-Length", String(file.size_bytes));
-    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.setHeader(
       "Content-Disposition",
       `inline; filename="${file.original_name.replace(/"/g, "")}"`

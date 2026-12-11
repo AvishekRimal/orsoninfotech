@@ -14,34 +14,99 @@ function escapeXml(str: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function hashTitle(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
 function createSvgArtworkBuffer(
   title: string,
   subtitle: string,
   accentA: string,
   accentB: string
 ): Buffer {
-  const safeTitle = escapeXml(title.slice(0, 34));
-  const safeSub = escapeXml(subtitle.slice(0, 28));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  const seed = hashTitle(`${title}-${subtitle}`);
+  const variant = seed % 3;
+  const uid = `g${seed}`;
+
+  const motif =
+    variant === 0
+      ? // Modern analytics / dashboard UI cards
+        `<g transform="translate(180 105)">
+          <rect x="0" y="0" width="440" height="290" rx="22" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+          <circle cx="32" cy="28" r="5" fill="rgba(255,255,255,0.45)"/>
+          <circle cx="50" cy="28" r="5" fill="rgba(255,255,255,0.30)"/>
+          <circle cx="68" cy="28" r="5" fill="rgba(255,255,255,0.20)"/>
+          <rect x="28" y="56" width="170" height="84" rx="14" fill="rgba(255,255,255,0.14)"/>
+          <rect x="214" y="56" width="198" height="84" rx="14" fill="rgba(255,255,255,0.09)"/>
+          <rect x="44" y="76" width="84" height="10" rx="5" fill="rgba(255,255,255,0.55)"/>
+          <rect x="44" y="98" width="128" height="22" rx="6" fill="rgba(255,255,255,0.28)"/>
+          <path d="M 232 118 Q 268 78, 304 102 T 392 78" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="4" stroke-linecap="round"/>
+          <rect x="28" y="156" width="384" height="106" rx="14" fill="rgba(255,255,255,0.08)"/>
+          <rect x="52" y="214" width="28" height="30" rx="6" fill="rgba(255,255,255,0.35)"/>
+          <rect x="96" y="194" width="28" height="50" rx="6" fill="rgba(255,255,255,0.50)"/>
+          <rect x="140" y="180" width="28" height="64" rx="6" fill="rgba(255,255,255,0.70)"/>
+          <rect x="184" y="200" width="28" height="44" rx="6" fill="rgba(255,255,255,0.45)"/>
+          <rect x="228" y="172" width="28" height="72" rx="6" fill="rgba(255,255,255,0.85)"/>
+          <rect x="272" y="188" width="28" height="56" rx="6" fill="rgba(255,255,255,0.60)"/>
+          <rect x="316" y="176" width="28" height="68" rx="6" fill="rgba(255,255,255,0.75)"/>
+          <rect x="360" y="198" width="28" height="46" rx="6" fill="rgba(255,255,255,0.40)"/>
+        </g>`
+      : variant === 1
+        ? // Clean code / architecture window + glowing network nodes
+          `<g transform="translate(170 110)">
+            <rect x="0" y="0" width="460" height="280" rx="22" fill="rgba(15,23,42,0.35)" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+            <rect x="28" y="28" width="110" height="12" rx="6" fill="rgba(255,255,255,0.55)"/>
+            <rect x="28" y="64" width="210" height="12" rx="6" fill="rgba(255,255,255,0.30)"/>
+            <rect x="52" y="92" width="260" height="12" rx="6" fill="rgba(96,165,250,0.75)"/>
+            <rect x="52" y="120" width="180" height="12" rx="6" fill="rgba(255,255,255,0.35)"/>
+            <rect x="28" y="148" width="290" height="12" rx="6" fill="rgba(56,189,248,0.65)"/>
+            <rect x="52" y="176" width="150" height="12" rx="6" fill="rgba(255,255,255,0.28)"/>
+            <rect x="28" y="212" width="130" height="36" rx="10" fill="rgba(255,255,255,0.18)"/>
+            <circle cx="378" cy="116" r="46" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <path d="M 364 116 L 374 126 L 394 104" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="378" cy="212" r="24" fill="rgba(255,255,255,0.16)"/>
+            <line x1="378" y1="162" x2="378" y2="188" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>`
+        : // Orbiting AI / cloud nodes composition
+          `<g transform="translate(400 250)">
+            <circle cx="0" cy="0" r="138" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <circle cx="0" cy="0" r="94" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="52" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+            <polygon points="-14,-20 22,0 -14,20" fill="#ffffff" opacity="0.9"/>
+            <circle cx="-118" cy="-68" r="18" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <circle cx="122" cy="-54" r="22" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <circle cx="-92" cy="102" r="16" fill="rgba(255,255,255,0.20)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <circle cx="106" cy="92" r="20" fill="rgba(255,255,255,0.24)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line x1="-102" y1="-58" x2="-46" y2="-24" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <line x1="102" y1="-44" x2="48" y2="-18" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <line x1="-78" y1="88" x2="-38" y2="38" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+            <line x1="88" y1="76" x2="40" y2="34" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+          </g>`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="${uid}-bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${accentA}" />
       <stop offset="100%" stop-color="${accentB}" />
     </linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+    <radialGradient id="${uid}-glow" cx="72%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="${uid}-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
     </pattern>
   </defs>
-  <rect width="800" height="500" fill="url(#bg)"/>
-  <rect width="800" height="500" fill="url(#grid)"/>
-  <circle cx="670" cy="100" r="160" fill="rgba(255,255,255,0.09)"/>
-  <circle cx="140" cy="420" r="140" fill="rgba(255,255,255,0.07)"/>
-  <rect x="64" y="130" width="160" height="32" rx="16" fill="rgba(255,255,255,0.18)"/>
-  <text x="144" y="151" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">${safeSub}</text>
-  <text x="64" y="235" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">${safeTitle}</text>
-  <text x="64" y="280" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="rgba(255,255,255,0.82)">ORSON INFO TECH • Enterprise Engineering &amp; Training</text>
-  <rect x="64" y="340" width="220" height="10" rx="5" fill="rgba(255,255,255,0.35)"/>
-  <rect x="64" y="362" width="140" height="10" rx="5" fill="rgba(255,255,255,0.2)"/>
+  <rect width="800" height="500" fill="url(#${uid}-bg)"/>
+  <rect width="800" height="500" fill="url(#${uid}-grid)"/>
+  <rect width="800" height="500" fill="url(#${uid}-glow)"/>
+  <circle cx="680" cy="95" r="170" fill="rgba(255,255,255,0.07)"/>
+  <circle cx="110" cy="430" r="150" fill="rgba(255,255,255,0.06)"/>
+  ${motif}
 </svg>`;
   return Buffer.from(svg, "utf8");
 }
@@ -389,5 +454,27 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
       );
     }
     console.log("[Seed] Seeded team_members");
+  }
+
+  // 8. Upgrade legacy text-clipped seeded SVG artwork (only untouched seed templates)
+  const legacySvgs = await db.query<DbRow[]>(
+    `SELECT id, original_name, alt_text
+     FROM media_files
+     WHERE mime_type = 'image/svg+xml'
+       AND CAST(data AS CHAR) LIKE '%Enterprise Engineering &amp; Training%'`
+  );
+  if (legacySvgs.length > 0) {
+    for (let i = 0; i < legacySvgs.length; i++) {
+      const row = legacySvgs[i];
+      const [c1, c2] = PALETTES[i % PALETTES.length];
+      const title = String(row.alt_text || row.original_name || "Orson");
+      const sub = String(row.original_name || "artwork");
+      const upgraded = createSvgArtworkBuffer(title, sub, c1, c2);
+      await db.query(
+        "UPDATE media_files SET data = ?, size_bytes = ? WHERE id = ?",
+        [upgraded, upgraded.length, row.id]
+      );
+    }
+    console.log(`[Seed] Upgraded ${legacySvgs.length} legacy SVG graphics`);
   }
 }

@@ -53,7 +53,7 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="pt-20 sm:pt-24 pb-16 sm:pb-20">
+      <div className="pt-24 sm:pt-28 pb-12 sm:pb-16">
         <article className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
           {/* Top Breadcrumb & Back Link */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
@@ -98,11 +98,11 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight leading-tight mb-4 sm:mb-6">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground tracking-tight leading-snug mb-3 sm:mb-4">
               {post.title}
             </h1>
 
-            <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed mb-6 sm:mb-8">
+            <p className="text-xs sm:text-sm md:text-base text-muted-foreground leading-relaxed mb-5 sm:mb-6">
               {post.excerpt}
             </p>
 
@@ -137,7 +137,7 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
           </header>
 
           {/* Hero Banner Image */}
-          <div className="relative w-full h-[220px] sm:h-[340px] md:h-[420px] rounded-2xl sm:rounded-3xl overflow-hidden mb-8 sm:mb-12 shadow-elevated border border-border bg-muted">
+          <div className="relative w-full h-[200px] sm:h-[300px] md:h-[360px] rounded-2xl overflow-hidden mb-7 sm:mb-10 shadow-elevated border border-border bg-muted">
             <Image
               src={post.image}
               alt={post.title}
@@ -158,8 +158,8 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
             )}
 
             {post.content.sections?.map((section, idx) => (
-              <div key={idx} className="space-y-3 sm:space-y-4 pt-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+              <div key={idx} className="space-y-2.5 sm:space-y-3 pt-1">
+                <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
                   {section.heading}
                 </h2>
 

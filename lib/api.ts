@@ -40,7 +40,7 @@ export async function apiFetch<T>(
 }
 
 export async function fetchHomeData() {
-  const [statsRes, servicesRes, projectsRes, coursesRes, blogsRes] =
+  const [statsRes, servicesRes, projectsRes, coursesRes, blogsRes, heroRes] =
     await Promise.all([
       apiFetch<{ stats: HeroStat[] }>("/api/stats").catch(() => ({ stats: [] })),
       apiFetch<{ services: ServiceItem[] }>("/api/services").catch(() => ({
@@ -55,6 +55,9 @@ export async function fetchHomeData() {
       apiFetch<{ posts: BlogPostItem[] }>("/api/blogs?limit=3").catch(() => ({
         posts: [],
       })),
+      apiFetch<{ hero_image_url?: string }>("/api/settings/hero").catch(
+        () => ({ hero_image_url: "/banner.png" })
+      ),
     ]);
 
   return {
@@ -63,6 +66,7 @@ export async function fetchHomeData() {
     featuredProjects: projectsRes.projects,
     featuredCourses: coursesRes.courses,
     latestPosts: blogsRes.posts,
+    heroImageUrl: heroRes.hero_image_url || "/banner.png",
   };
 }
 

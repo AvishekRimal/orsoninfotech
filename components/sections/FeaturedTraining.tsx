@@ -11,7 +11,7 @@ import type { CourseItem } from "@/lib/types";
 export default function FeaturedTraining({ courses }: { courses: CourseItem[] }) {
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div>

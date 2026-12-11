@@ -16,12 +16,18 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const { stats, services, featuredProjects, featuredCourses, latestPosts } =
-    await fetchHomeData();
+  const {
+    stats,
+    services,
+    featuredProjects,
+    featuredCourses,
+    latestPosts,
+    heroImageUrl,
+  } = await fetchHomeData();
 
   return (
     <div className="min-h-screen bg-background">
-      <Hero stats={stats} />
+      <Hero stats={stats} heroImage={heroImageUrl} />
       <Services services={services} />
       <FeaturedProjects projects={featuredProjects} />
       <FeaturedTraining courses={featuredCourses} />
