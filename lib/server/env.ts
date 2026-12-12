@@ -56,36 +56,41 @@ function resolveDbSsl(host: string): DbSslConfig | undefined {
 }
 
 export function getServerEnv() {
-  const dbHost =
+  const dbHost = (
     process.env.DB_HOST ||
     process.env.MARIADB_HOST ||
     process.env.MYSQL_HOST ||
-    "127.0.0.1";
+    "127.0.0.1"
+  ).trim();
 
   return {
     db: {
       host: dbHost,
       port: Number(
-        process.env.DB_PORT ||
+        (
+          process.env.DB_PORT ||
           process.env.MARIADB_PORT ||
           process.env.MYSQL_PORT ||
-          3306
+          "3306"
+        ).trim()
       ),
-      user:
+      user: (
         process.env.DB_USER ||
         process.env.MARIADB_USER ||
         process.env.MYSQL_USER ||
-        "root",
+        "root"
+      ).trim(),
       password:
         process.env.DB_PASSWORD ??
         process.env.MARIADB_PASSWORD ??
         process.env.MYSQL_PASSWORD ??
         "",
-      database:
+      database: (
         process.env.DB_NAME ||
         process.env.MARIADB_DATABASE ||
         process.env.MYSQL_DATABASE ||
-        "orsoninfotech",
+        "orsoninfotech"
+      ).trim(),
       ssl: resolveDbSsl(dbHost),
       connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 5),
     },
