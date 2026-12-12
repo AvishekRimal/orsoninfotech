@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X, ImageIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { heroStatSchema, validateWithSchema } from "@/lib/validation";
@@ -22,10 +25,12 @@ export function StatsManager({
   stats: HeroStat[];
   heroImageId: number | null;
   heroImageUrl: string | null;
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
   const [savingHeroImage, setSavingHeroImage] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
@@ -71,6 +76,7 @@ export function StatsManager({
       return;
     }
     setErrors({});
+    setSubmitting(true);
     try {
       const payload = {
         ...form,
@@ -100,30 +106,38 @@ export function StatsManager({
         toast({ title: "Hero stat created" });
       }
       resetForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to save stat",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    setDeletingIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/stats/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
+      if (editingId === id) {
+        resetForm();
+      }
       toast({ title: "Stat deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to delete",
         variant: "destructive",
       });
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -140,7 +154,7 @@ export function StatsManager({
           ? "Hero banner image updated"
           : "Hero banner image removed",
       });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -183,12 +197,9 @@ export function StatsManager({
           </div>
           <div className="md:col-span-8">
             <DbImageUpload
-              label={
-                savingHeroImage
-                  ? "Saving hero banner..."
-                  : "Upload Hero Banner Image"
-              }
+              label="Upload Hero Banner Image"
               imageId={heroImageId}
+              busy={savingHeroImage}
               onChange={handleHeroImageChange}
             />
           </div>
@@ -300,18 +311,15 @@ export function StatsManager({
               Visible on Home Hero
             </label>
 
-            <div className="flex gap-2 pt-2">
-              <Button type="submit" variant="gradient" size="sm" className="flex-1">
-                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                {editingId ? "Update Stat" : "Create Stat"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-              )}
-            </div>
+            <AdminSubmitActions
+              isEditing={Boolean(editingId)}
+              submitting={submitting}
+              createLabel="Create Stat"
+              creatingLabel="Creating..."
+              updateLabel="Update Stat"
+              updatingLabel="Updating..."
+              onCancel={resetForm}
+            />
           </form>
         </CardContent>
       </Card>
@@ -340,18 +348,14 @@ export function StatsManager({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={() => handleEdit(stat)}>
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => handleDelete(stat.id)}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </div>
+              <AdminRowActions
+                onEdit={() => handleEdit(stat)}
+                onDelete={() => handleDelete(stat.id)}
+                deleting={Boolean(deletingIds[stat.id])}
+                disabled={submitting && editingId === stat.id}
+                editLabel={`Edit ${stat.label}`}
+                deleteLabel={`Delete ${stat.label}`}
+              />
             </CardContent>
           </Card>
         ))}

@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Inbox,
   Layers,
+  Loader2,
   LogOut,
   ExternalLink,
   RefreshCw,
@@ -354,10 +355,14 @@ export default function AdminDashboardPage() {
                 type="button"
                 variant="destructive"
                 size="sm"
-                disabled={loggingOut}
+                loading={loggingOut}
                 onClick={handleLogout}
               >
-                <LogOut className="w-3.5 h-3.5" />
+                {loggingOut ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <LogOut className="w-3.5 h-3.5" />
+                )}
                 {loggingOut ? "Logging out..." : "Yes, Logout"}
               </Button>
             </div>

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { blogSchema, validateWithSchema } from "@/lib/validation";
@@ -18,10 +21,12 @@ export function BlogsManager({
   onRefresh,
 }: {
   posts: BlogPostItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
@@ -97,6 +102,7 @@ export function BlogsManager({
       return;
     }
     setErrors({});
+    setSubmitting(true);
     try {
       const existingPost = posts.find((p) => p.id === editingId);
       const existingSections = existingPost?.content?.sections || [];
@@ -156,7 +162,7 @@ export function BlogsManager({
         toast({ title: "Blog post published" });
       }
       resetForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -164,23 +170,31 @@ export function BlogsManager({
           err instanceof Error ? err.message : "Failed to save blog post",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    setDeletingIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/blogs/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
+      if (editingId === id) {
+        resetForm();
+      }
       toast({ title: "Blog post deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to delete",
         variant: "destructive",
       });
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -388,18 +402,15 @@ export function BlogsManager({
               </label>
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <Button type="submit" variant="gradient" size="sm" className="flex-1">
-                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                {editingId ? "Update Post" : "Publish Post"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-              )}
-            </div>
+            <AdminSubmitActions
+              isEditing={Boolean(editingId)}
+              submitting={submitting}
+              createLabel="Publish Post"
+              creatingLabel="Publishing..."
+              updateLabel="Update Post"
+              updatingLabel="Updating..."
+              onCancel={resetForm}
+            />
           </form>
         </CardContent>
       </Card>
@@ -431,22 +442,14 @@ export function BlogsManager({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => handleEdit(post)}
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => handleDelete(post.id)}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </div>
+              <AdminRowActions
+                onEdit={() => handleEdit(post)}
+                onDelete={() => handleDelete(post.id)}
+                deleting={Boolean(deletingIds[post.id])}
+                disabled={submitting && editingId === post.id}
+                editLabel={`Edit ${post.title}`}
+                deleteLabel={`Delete ${post.title}`}
+              />
             </CardContent>
           </Card>
         ))}

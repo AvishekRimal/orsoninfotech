@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X, Mail, GraduationCap } from "lucide-react";
+import { Trash2, Mail, GraduationCap, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { teamMemberSchema, validateWithSchema } from "@/lib/validation";
@@ -25,10 +29,18 @@ export function InboxTeamManager({
   team: TeamMemberItem[];
   inquiries: CourseInquiryItem[];
   messages: ContactMessageItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingMemberId, setEditingMemberId] = useState<number | null>(null);
+  const [submittingMember, setSubmittingMember] = useState(false);
+  const [deletingMemberIds, setDeletingMemberIds] = useState<Record<number, boolean>>({});
+  const [updatingInquiryIds, setUpdatingInquiryIds] = useState<Record<number, boolean>>({});
+  const [deletingInquiryIds, setDeletingInquiryIds] = useState<Record<number, boolean>>({});
+  const [deletingAllInquiries, setDeletingAllInquiries] = useState(false);
+  const [updatingMessageIds, setUpdatingMessageIds] = useState<Record<number, boolean>>({});
+  const [deletingMessageIds, setDeletingMessageIds] = useState<Record<number, boolean>>({});
+  const [deletingAllMessages, setDeletingAllMessages] = useState(false);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [imageId, setImageId] = useState<number | null>(null);
@@ -67,6 +79,7 @@ export function InboxTeamManager({
       return;
     }
     setMemberErrors({});
+    setSubmittingMember(true);
     try {
       if (editingMemberId) {
         await apiFetch(`/api/team/${editingMemberId}`, {
@@ -95,7 +108,7 @@ export function InboxTeamManager({
         toast({ title: "Team member added" });
       }
       resetMemberForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -107,10 +120,13 @@ export function InboxTeamManager({
               : "Failed to add member",
         variant: "destructive",
       });
+    } finally {
+      setSubmittingMember(false);
     }
   };
 
   const handleDeleteMember = async (id: number) => {
+    setDeletingMemberIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/team/${id}`, {
         method: "DELETE",
@@ -120,7 +136,7 @@ export function InboxTeamManager({
         resetMemberForm();
       }
       toast({ title: "Team member removed" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -128,10 +144,13 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to remove member",
         variant: "destructive",
       });
+    } finally {
+      setDeletingMemberIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
   const updateInquiryStatus = async (id: number, status: string) => {
+    setUpdatingInquiryIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/course-inquiries/${id}`, {
         method: "PATCH",
@@ -139,7 +158,7 @@ export function InboxTeamManager({
         body: JSON.stringify({ status }),
       });
       toast({ title: "Inquiry status updated" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -147,17 +166,20 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to update inquiry",
         variant: "destructive",
       });
+    } finally {
+      setUpdatingInquiryIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
   const handleDeleteInquiry = async (id: number) => {
+    setDeletingInquiryIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/course-inquiries/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
       toast({ title: "Course inquiry deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -165,6 +187,8 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to delete inquiry",
         variant: "destructive",
       });
+    } finally {
+      setDeletingInquiryIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -175,13 +199,14 @@ export function InboxTeamManager({
     ) {
       return;
     }
+    setDeletingAllInquiries(true);
     try {
       await apiFetch("/api/course-inquiries", {
         method: "DELETE",
         credentials: "include",
       });
       toast({ title: "All course inquiries deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -189,10 +214,13 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to delete all inquiries",
         variant: "destructive",
       });
+    } finally {
+      setDeletingAllInquiries(false);
     }
   };
 
   const updateMessageStatus = async (id: number, status: string) => {
+    setUpdatingMessageIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/contact/${id}`, {
         method: "PATCH",
@@ -200,7 +228,7 @@ export function InboxTeamManager({
         body: JSON.stringify({ status }),
       });
       toast({ title: "Message status updated" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -208,17 +236,20 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to update message",
         variant: "destructive",
       });
+    } finally {
+      setUpdatingMessageIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
   const handleDeleteMessage = async (id: number) => {
+    setDeletingMessageIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/contact/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
       toast({ title: "Contact message deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -226,6 +257,8 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to delete message",
         variant: "destructive",
       });
+    } finally {
+      setDeletingMessageIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -236,13 +269,14 @@ export function InboxTeamManager({
     ) {
       return;
     }
+    setDeletingAllMessages(true);
     try {
       await apiFetch("/api/contact", {
         method: "DELETE",
         credentials: "include",
       });
       toast({ title: "All contact messages deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -250,6 +284,8 @@ export function InboxTeamManager({
           err instanceof Error ? err.message : "Failed to delete all messages",
         variant: "destructive",
       });
+    } finally {
+      setDeletingAllMessages(false);
     }
   };
 
@@ -296,32 +332,15 @@ export function InboxTeamManager({
                 imageId={imageId}
                 onChange={setImageId}
               />
-              <div className="flex gap-2">
-                <Button
-                  type="submit"
-                  variant="gradient"
-                  size="sm"
-                  className="flex-1"
-                >
-                  {editingMemberId ? (
-                    <Save className="w-3.5 h-3.5" />
-                  ) : (
-                    <Plus className="w-3.5 h-3.5" />
-                  )}
-                  {editingMemberId ? "Update Member" : "Add Member"}
-                </Button>
-                {editingMemberId && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={resetMemberForm}
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    Cancel
-                  </Button>
-                )}
-              </div>
+              <AdminSubmitActions
+                isEditing={Boolean(editingMemberId)}
+                submitting={submittingMember}
+                createLabel="Add Member"
+                creatingLabel="Adding..."
+                updateLabel="Update Member"
+                updatingLabel="Updating..."
+                onCancel={resetMemberForm}
+              />
             </form>
           </CardContent>
         </Card>
@@ -354,26 +373,14 @@ export function InboxTeamManager({
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => handleEditMember(member)}
-                        aria-label={`Edit ${member.name}`}
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        onClick={() => handleDeleteMember(member.id)}
-                        aria-label={`Delete ${member.name}`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
+                    <AdminRowActions
+                      onEdit={() => handleEditMember(member)}
+                      onDelete={() => handleDeleteMember(member.id)}
+                      deleting={Boolean(deletingMemberIds[member.id])}
+                      disabled={submittingMember && editingMemberId === member.id}
+                      editLabel={`Edit ${member.name}`}
+                      deleteLabel={`Delete ${member.name}`}
+                    />
                   </CardContent>
                 </Card>
               ))}
@@ -395,10 +402,15 @@ export function InboxTeamManager({
                 type="button"
                 variant="destructive"
                 size="sm"
+                loading={deletingAllInquiries}
                 onClick={handleDeleteAllInquiries}
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete All
+                {deletingAllInquiries ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                {deletingAllInquiries ? "Deleting..." : "Delete All"}
               </Button>
             )}
           </CardHeader>
@@ -418,10 +430,15 @@ export function InboxTeamManager({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <select
                         value={inq.status}
+                        disabled={
+                          Boolean(updatingInquiryIds[inq.id]) ||
+                          Boolean(deletingInquiryIds[inq.id]) ||
+                          deletingAllInquiries
+                        }
                         onChange={(e) =>
                           updateInquiryStatus(inq.id, e.target.value)
                         }
-                        className="text-[11px] rounded border border-border bg-card px-2 py-0.5"
+                        className="text-[11px] rounded border border-border bg-card px-2 py-0.5 disabled:opacity-50"
                       >
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
@@ -433,10 +450,16 @@ export function InboxTeamManager({
                         variant="destructive"
                         size="icon"
                         className="h-7 w-7"
+                        loading={Boolean(deletingInquiryIds[inq.id])}
+                        disabled={deletingAllInquiries}
                         onClick={() => handleDeleteInquiry(inq.id)}
                         aria-label={`Delete inquiry from ${inq.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deletingInquiryIds[inq.id] ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -460,10 +483,15 @@ export function InboxTeamManager({
                 type="button"
                 variant="destructive"
                 size="sm"
+                loading={deletingAllMessages}
                 onClick={handleDeleteAllMessages}
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete All
+                {deletingAllMessages ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                {deletingAllMessages ? "Deleting..." : "Delete All"}
               </Button>
             )}
           </CardHeader>
@@ -483,10 +511,15 @@ export function InboxTeamManager({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <select
                         value={msg.status}
+                        disabled={
+                          Boolean(updatingMessageIds[msg.id]) ||
+                          Boolean(deletingMessageIds[msg.id]) ||
+                          deletingAllMessages
+                        }
                         onChange={(e) =>
                           updateMessageStatus(msg.id, e.target.value)
                         }
-                        className="text-[11px] rounded border border-border bg-card px-2 py-0.5"
+                        className="text-[11px] rounded border border-border bg-card px-2 py-0.5 disabled:opacity-50"
                       >
                         <option value="unread">Unread</option>
                         <option value="read">Read</option>
@@ -497,10 +530,16 @@ export function InboxTeamManager({
                         variant="destructive"
                         size="icon"
                         className="h-7 w-7"
+                        loading={Boolean(deletingMessageIds[msg.id])}
+                        disabled={deletingAllMessages}
                         onClick={() => handleDeleteMessage(msg.id)}
                         aria-label={`Delete message from ${msg.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {deletingMessageIds[msg.id] ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
                       </Button>
                     </div>
                   </div>

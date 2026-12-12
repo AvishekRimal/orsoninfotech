@@ -263,16 +263,24 @@ export default function AdminLoginPage() {
                 variant="gradient"
                 size="lg"
                 className="w-full"
-                disabled={loading}
+                loading={loading}
               >
                 {hasAdmin ? (
                   <>
                     {loading ? "Signing in..." : "Sign In"}
-                    <ArrowRight className="w-4 h-4" />
+                    {loading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <ArrowRight className="w-4 h-4" />
+                    )}
                   </>
                 ) : (
                   <>
-                    <UserPlus className="w-4 h-4" />
+                    {loading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <UserPlus className="w-4 h-4" />
+                    )}
                     {loading ? "Creating Account..." : "Create Admin Account"}
                   </>
                 )}

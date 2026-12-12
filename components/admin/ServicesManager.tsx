@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { serviceSchema, validateWithSchema } from "@/lib/validation";
@@ -18,10 +20,12 @@ export function ServicesManager({
   onRefresh,
 }: {
   services: ServiceItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
@@ -66,6 +70,7 @@ export function ServicesManager({
       return;
     }
     setErrors({});
+    setSubmitting(true);
     try {
       const payload = {
         ...form,
@@ -94,30 +99,38 @@ export function ServicesManager({
         toast({ title: "Service created" });
       }
       resetForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to save service",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    setDeletingIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/services/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
+      if (editingId === id) {
+        resetForm();
+      }
       toast({ title: "Service deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to delete",
         variant: "destructive",
       });
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -227,18 +240,15 @@ export function ServicesManager({
               </label>
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <Button type="submit" variant="gradient" size="sm" className="flex-1">
-                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                {editingId ? "Update Service" : "Create Service"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-              )}
-            </div>
+            <AdminSubmitActions
+              isEditing={Boolean(editingId)}
+              submitting={submitting}
+              createLabel="Create Service"
+              creatingLabel="Creating..."
+              updateLabel="Update Service"
+              updatingLabel="Updating..."
+              onCancel={resetForm}
+            />
           </form>
         </CardContent>
       </Card>
@@ -264,18 +274,14 @@ export function ServicesManager({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button variant="outline" size="icon" onClick={() => handleEdit(svc)}>
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => handleDelete(svc.id)}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </div>
+              <AdminRowActions
+                onEdit={() => handleEdit(svc)}
+                onDelete={() => handleDelete(svc.id)}
+                deleting={Boolean(deletingIds[svc.id])}
+                disabled={submitting && editingId === svc.id}
+                editLabel={`Edit ${svc.title}`}
+                deleteLabel={`Delete ${svc.title}`}
+              />
             </CardContent>
           </Card>
         ))}

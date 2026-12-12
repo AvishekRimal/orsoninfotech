@@ -9,12 +9,14 @@ interface DbImageUploadProps {
   label?: string;
   imageId: number | null;
   onChange: (newImageId: number | null) => void;
+  busy?: boolean;
 }
 
 export function DbImageUpload({
   label = "Image",
   imageId,
   onChange,
+  busy = false,
 }: DbImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -98,13 +100,13 @@ export function DbImageUpload({
               type="button"
               variant="soft"
               size="sm"
-              disabled={uploading}
+              loading={uploading || busy}
               onClick={() => inputRef.current?.click()}
             >
-              {uploading ? (
+              {uploading || busy ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Uploading...
+                  {uploading ? "Uploading..." : "Saving..."}
                 </>
               ) : (
                 <>
@@ -119,6 +121,7 @@ export function DbImageUpload({
                 type="button"
                 variant="ghost"
                 size="sm"
+                disabled={uploading || busy}
                 onClick={() => onChange(null)}
               >
                 <X className="w-3.5 h-3.5" />

@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { courseSchema, validateWithSchema } from "@/lib/validation";
@@ -18,10 +21,12 @@ export function CoursesManager({
   onRefresh,
 }: {
   courses: CourseItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
   const [search, setSearch] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
@@ -91,6 +96,7 @@ export function CoursesManager({
       return;
     }
     setErrors({});
+    setSubmitting(true);
     try {
       const payload = {
         ...form,
@@ -126,7 +132,7 @@ export function CoursesManager({
         toast({ title: "Course created" });
       }
       resetForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -134,23 +140,31 @@ export function CoursesManager({
           err instanceof Error ? err.message : "Failed to save course",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    setDeletingIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/courses/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
+      if (editingId === id) {
+        resetForm();
+      }
       toast({ title: "Course deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to delete",
         variant: "destructive",
       });
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -349,18 +363,15 @@ export function CoursesManager({
               </label>
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <Button type="submit" variant="gradient" size="sm" className="flex-1">
-                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                {editingId ? "Update Course" : "Create Course"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-              )}
-            </div>
+            <AdminSubmitActions
+              isEditing={Boolean(editingId)}
+              submitting={submitting}
+              createLabel="Create Course"
+              creatingLabel="Creating..."
+              updateLabel="Update Course"
+              updatingLabel="Updating..."
+              onCancel={resetForm}
+            />
           </form>
         </CardContent>
       </Card>
@@ -398,22 +409,14 @@ export function CoursesManager({
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => handleEdit(course)}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    onClick={() => handleDelete(course.id)}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
+                <AdminRowActions
+                  onEdit={() => handleEdit(course)}
+                  onDelete={() => handleDelete(course.id)}
+                  deleting={Boolean(deletingIds[course.id])}
+                  disabled={submitting && editingId === course.id}
+                  editLabel={`Edit ${course.title}`}
+                  deleteLabel={`Delete ${course.title}`}
+                />
               </CardContent>
             </Card>
           ))}

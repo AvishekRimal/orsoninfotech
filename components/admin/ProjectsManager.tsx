@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
+import {
+  AdminRowActions,
+  AdminSubmitActions,
+} from "@/components/admin/AdminActionButtons";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { projectSchema, validateWithSchema } from "@/lib/validation";
@@ -18,10 +21,12 @@ export function ProjectsManager({
   onRefresh,
 }: {
   projects: ProjectItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
@@ -75,6 +80,7 @@ export function ProjectsManager({
       return;
     }
     setErrors({});
+    setSubmitting(true);
     try {
       const payload = {
         ...form,
@@ -106,7 +112,7 @@ export function ProjectsManager({
         toast({ title: "Project created" });
       }
       resetForm();
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
@@ -114,23 +120,31 @@ export function ProjectsManager({
           err instanceof Error ? err.message : "Failed to save project",
         variant: "destructive",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: number) => {
+    setDeletingIds((prev) => ({ ...prev, [id]: true }));
     try {
       await apiFetch(`/api/projects/${id}`, {
         method: "DELETE",
         credentials: "include",
       });
+      if (editingId === id) {
+        resetForm();
+      }
       toast({ title: "Project deleted" });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       toast({
         title: "Error",
         description: err instanceof Error ? err.message : "Failed to delete",
         variant: "destructive",
       });
+    } finally {
+      setDeletingIds((prev) => ({ ...prev, [id]: false }));
     }
   };
 
@@ -249,18 +263,15 @@ export function ProjectsManager({
               </label>
             </div>
 
-            <div className="flex gap-2 pt-2">
-              <Button type="submit" variant="gradient" size="sm" className="flex-1">
-                {editingId ? <Save className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                {editingId ? "Update Project" : "Create Project"}
-              </Button>
-              {editingId && (
-                <Button type="button" variant="outline" size="sm" onClick={resetForm}>
-                  <X className="w-3.5 h-3.5" />
-                  Cancel
-                </Button>
-              )}
-            </div>
+            <AdminSubmitActions
+              isEditing={Boolean(editingId)}
+              submitting={submitting}
+              createLabel="Create Project"
+              creatingLabel="Creating..."
+              updateLabel="Update Project"
+              updatingLabel="Updating..."
+              onCancel={resetForm}
+            />
           </form>
         </CardContent>
       </Card>
@@ -293,22 +304,14 @@ export function ProjectsManager({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => handleEdit(project)}
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => handleDelete(project.id)}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </Button>
-              </div>
+              <AdminRowActions
+                onEdit={() => handleEdit(project)}
+                onDelete={() => handleDelete(project.id)}
+                deleting={Boolean(deletingIds[project.id])}
+                disabled={submitting && editingId === project.id}
+                editLabel={`Edit ${project.title}`}
+                deleteLabel={`Delete ${project.title}`}
+              />
             </CardContent>
           </Card>
         ))}
