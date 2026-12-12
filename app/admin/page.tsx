@@ -14,6 +14,7 @@ import {
   LogOut,
   ExternalLink,
   RefreshCw,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -43,6 +44,8 @@ export default function AdminDashboardPage() {
   const [adminName, setAdminName] = useState("Admin");
   const [activeTab, setActiveTab] = useState<TabId>("stats");
   const [loadingData, setLoadingData] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const [heroImageId, setHeroImageId] = useState<number | null>(null);
   const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
@@ -130,12 +133,29 @@ export default function AdminDashboardPage() {
     checkSession();
   }, [router, loadAllData]);
 
+  useEffect(() => {
+    if (!showLogoutConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !loggingOut) {
+        setShowLogoutConfirm(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showLogoutConfirm, loggingOut]);
+
   const handleLogout = async () => {
-    await apiFetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-    router.replace("/admin/login");
+    setLoggingOut(true);
+    try {
+      await apiFetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      setShowLogoutConfirm(false);
+      router.replace("/admin/login");
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   if (authChecking) {
@@ -209,7 +229,7 @@ export default function AdminDashboardPage() {
               type="button"
               variant="destructive"
               size="sm"
-              onClick={handleLogout}
+              onClick={() => setShowLogoutConfirm(true)}
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Logout</span>
@@ -281,6 +301,69 @@ export default function AdminDashboardPage() {
           />
         )}
       </div>
+
+      {showLogoutConfirm && (
+        <div
+          onClick={() => !loggingOut && setShowLogoutConfirm(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm bg-card rounded-2xl border border-border p-6 shadow-elevated"
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled={loggingOut}
+              onClick={() => setShowLogoutConfirm(false)}
+              className="absolute top-3 right-3"
+              aria-label="Close modal"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+
+            <div className="w-10 h-10 rounded-xl bg-destructive/12 text-destructive flex items-center justify-center mb-3">
+              <LogOut className="w-5 h-5" />
+            </div>
+
+            <h2
+              id="logout-dialog-title"
+              className="text-lg font-bold text-foreground mb-1"
+            >
+              Confirm Logout
+            </h2>
+            <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
+              Are you sure you want to logout from Orson CMS?
+            </p>
+
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={loggingOut}
+                onClick={() => setShowLogoutConfirm(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={loggingOut}
+                onClick={handleLogout}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                {loggingOut ? "Logging out..." : "Yes, Logout"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
