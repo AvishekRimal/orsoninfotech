@@ -18,6 +18,7 @@ function getBaseConnectionConfig() {
     port: env.db.port,
     user: env.db.user,
     password: env.db.password,
+    connectTimeout: 15000,
     ...(env.db.ssl !== undefined ? { ssl: env.db.ssl } : {}),
   };
 }
@@ -38,6 +39,9 @@ export function getPool(): Pool {
       ...getBaseConnectionConfig(),
       database: env.db.database,
       connectionLimit: env.db.connectionLimit,
+      minimumIdle: 1,
+      acquireTimeout: 15000,
+      idleTimeout: 60,
       insertIdAsNumber: true,
       bigIntAsNumber: true,
     });
