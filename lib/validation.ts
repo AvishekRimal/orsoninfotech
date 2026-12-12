@@ -96,6 +96,22 @@ export const adminLoginSchema = yup.object({
   password: yup.string().required("Password is required"),
 });
 
+export const adminSetupSchema = yup.object({
+  email: yup
+    .string()
+    .trim()
+    .required("Admin email is required")
+    .email("Enter a valid email address"),
+  password: yup
+    .string()
+    .required("Password is required")
+    .min(6, "Password must be at least 6 characters"),
+  confirmPassword: yup
+    .string()
+    .required("Confirm password is required")
+    .oneOf([yup.ref("password")], "Passwords do not match"),
+});
+
 export async function validateWithSchema(
   schema: yup.ObjectSchema<yup.AnyObject>,
   values: unknown

@@ -1,5 +1,3 @@
-import bcrypt from "bcryptjs";
-import { env } from "../config/env";
 import { DbRow, DbUpsertResult, getPool } from "./pool";
 import { COURSES } from "../../../lib/training";
 import { BLOG_POSTS } from "../../../lib/blog";
@@ -150,20 +148,7 @@ const PALETTES: [string, string][] = [
 export async function seedDatabaseIfEmpty(): Promise<void> {
   const db = getPool();
 
-  // 1. Admin account
-  const adminCountRows = await db.query<DbRow[]>(
-    "SELECT COUNT(*) AS cnt FROM admins"
-  );
-  if (Number(adminCountRows[0]?.cnt || 0) === 0) {
-    const hash = await bcrypt.hash(env.adminPassword, 10);
-    await db.query(
-      "INSERT INTO admins (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-      ["Orson Admin", env.adminEmail.toLowerCase(), hash, "admin"]
-    );
-    console.log(`[Seed] Created default admin: ${env.adminEmail}`);
-  }
-
-  // 2. Hero Stats
+  // 1. Hero Stats
   const statsCountRows = await db.query<DbRow[]>(
     "SELECT COUNT(*) AS cnt FROM hero_stats"
   );

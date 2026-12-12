@@ -35,6 +35,4 @@ export const env = {
       "orsoninfotech",
   },
   jwtSecret: process.env.JWT_SECRET || "orson-infotech-dev-secret-key",
-  adminEmail: process.env.ADMIN_EMAIL || "admin@orsoninfotech.com",
-  adminPassword: process.env.ADMIN_PASSWORD || "Admin@123",
 };
