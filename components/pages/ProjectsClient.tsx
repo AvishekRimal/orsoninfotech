@@ -1,32 +1,105 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, Sparkles, Eye } from "lucide-react";
+import { ExternalLink, Sparkles, Eye, Loader2 } from "lucide-react";
 import Image from "next/image";
 import CTA from "@/components/sections/CTA";
 import { Button } from "@/components/ui/button";
 import { ProjectDetailsModal } from "@/components/shared/ProjectDetailsModal";
+import { apiFetch } from "@/lib/api";
 import { getLinkProps } from "@/lib/utils";
 import type { ProjectItem } from "@/lib/types";
 
+const PAGE_SIZE = 12;
+
 export default function ProjectsClient({
   projects,
+  categories,
+  total,
 }: {
   projects: ProjectItem[];
+  categories: string[];
+  total: number;
 }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [items, setItems] = useState<ProjectItem[]>(projects);
+  const [totalCount, setTotalCount] = useState<number>(total);
+  const [projectCategories, setProjectCategories] = useState<string[]>(
+    categories.length > 0 ? categories : ["All"]
+  );
+  const [isLoadingFilter, setIsLoadingFilter] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const filterAbortRef = useRef<AbortController | null>(null);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(projects.map((p) => p.category)));
-    return ["All", ...unique];
-  }, [projects]);
+  const handleCategoryChange = async (cat: string) => {
+    setSelectedCategory(cat);
+    filterAbortRef.current?.abort();
+    const controller = new AbortController();
+    filterAbortRef.current = controller;
+    setIsLoadingFilter(true);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: "0",
+      });
+      if (cat !== "All") {
+        params.set("category", cat);
+      }
+      const data = await apiFetch<{
+        projects: ProjectItem[];
+        categories: string[];
+        total: number;
+      }>(`/api/projects?${params.toString()}`, {
+        signal: controller.signal,
+      });
+      setItems(data.projects);
+      setTotalCount(data.total);
+      if (data.categories?.length) {
+        setProjectCategories(data.categories);
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") {
+        console.error("Project filter API error:", err);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setIsLoadingFilter(false);
+      }
+    }
+  };
 
-  const filteredProjects = useMemo(() => {
-    if (selectedCategory === "All") return projects;
-    return projects.filter((p) => p.category === selectedCategory);
-  }, [projects, selectedCategory]);
+  const handleLoadMore = async () => {
+    if (isLoadingMore || items.length >= totalCount) return;
+    setIsLoadingMore(true);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(items.length),
+      });
+      if (selectedCategory !== "All") {
+        params.set("category", selectedCategory);
+      }
+      const data = await apiFetch<{
+        projects: ProjectItem[];
+        total: number;
+      }>(`/api/projects?${params.toString()}`);
+
+      setItems((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const next = data.projects.filter((p) => !seen.has(p.id));
+        return [...prev, ...next];
+      });
+      setTotalCount(data.total);
+    } catch (err) {
+      console.error("Load more projects error:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  const remainingCount = Math.max(0, totalCount - items.length);
 
   return (
     <div className="min-h-screen bg-background">
@@ -63,13 +136,13 @@ export default function ProjectsClient({
 
               {/* Category Pills */}
               <div className="mt-6 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1">
-                {categories.map((cat) => (
+                {projectCategories.map((cat) => (
                   <Button
                     key={cat}
                     type="button"
                     size="sm"
                     variant={selectedCategory === cat ? "gradient" : "outline"}
-                    onClick={() => setSelectedCategory(cat)}
+                    onClick={() => handleCategoryChange(cat)}
                     className="shrink-0 h-8 text-xs"
                   >
                     {cat}
@@ -83,15 +156,29 @@ export default function ProjectsClient({
         {/* 4-Column Compact Projects Grid */}
         <section className="pb-12 sm:pb-16 lg:pb-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            {filteredProjects.length === 0 ? (
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-base sm:text-lg font-bold text-foreground">
+                {selectedCategory === "All"
+                  ? "All Projects"
+                  : `${selectedCategory} Projects`}
+              </h2>
+              <span className="text-xs font-medium text-muted-foreground">
+                {isLoadingFilter
+                  ? "Loading..."
+                  : `Showing ${items.length} of ${totalCount} projects`}
+              </span>
+            </div>
+
+            {items.length === 0 ? (
               <div className="text-center py-12 rounded-2xl border border-border bg-card">
                 <p className="text-sm text-muted-foreground">
                   No projects found in this category yet.
                 </p>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                {filteredProjects.map((project, index) => {
+                {items.map((project, index) => {
                   const cardLaunchProps = getLinkProps(project.project_url);
                   return (
                   <motion.div
@@ -190,6 +277,28 @@ export default function ProjectsClient({
                   );
                 })}
               </div>
+
+              {remainingCount > 0 && (
+                <div className="mt-10 flex justify-center">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Loading more...
+                      </>
+                    ) : (
+                      `Load More Projects (${remainingCount} remaining)`
+                    )}
+                  </Button>
+                </div>
+              )}
+              </>
             )}
           </div>
         </section>

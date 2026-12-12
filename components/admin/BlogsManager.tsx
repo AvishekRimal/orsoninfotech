@@ -5,10 +5,12 @@ import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { blogSchema, validateWithSchema } from "@/lib/validation";
 import type { BlogPostItem } from "@/lib/types";
 
 export function BlogsManager({
@@ -20,6 +22,7 @@ export function BlogsManager({
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -41,6 +44,7 @@ export function BlogsManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setErrors({});
     setForm({
       title: "",
       category: "",
@@ -63,6 +67,7 @@ export function BlogsManager({
 
   const handleEdit = (post: BlogPostItem) => {
     setEditingId(post.id);
+    setErrors({});
     const firstSec = post.content?.sections?.[0];
     setForm({
       title: post.title,
@@ -86,6 +91,12 @@ export function BlogsManager({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(blogSchema, form);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     try {
       const existingPost = posts.find((p) => p.id === editingId);
       const existingSections = existingPost?.content?.sections || [];
@@ -174,23 +185,26 @@ export function BlogsManager({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <Card className="lg:col-span-5 border border-border">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <Card className="lg:col-span-5 border border-border self-start">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             {editingId ? "Edit Blog Article" : "Publish New Blog Article"}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form noValidate onSubmit={handleSubmit} className="space-y-3.5">
             <div>
               <label className="block text-xs font-semibold mb-1">Title</label>
               <Input
-                required
                 placeholder="Article title"
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                }}
               />
+              <FieldError message={errors.title} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -199,13 +213,16 @@ export function BlogsManager({
                   Category
                 </label>
                 <Input
-                  required
                   placeholder="e.g., Web Development"
                   value={form.category}
-                  onChange={(e) =>
-                    setForm({ ...form, category: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, category: e.target.value });
+                    if (errors.category) {
+                      setErrors((prev) => ({ ...prev, category: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.category} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
@@ -226,12 +243,17 @@ export function BlogsManager({
                 Excerpt
               </label>
               <Textarea
-                required
                 rows={2}
                 placeholder="Short summary of the article..."
                 value={form.excerpt}
-                onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, excerpt: e.target.value });
+                  if (errors.excerpt) {
+                    setErrors((prev) => ({ ...prev, excerpt: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.excerpt} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -240,26 +262,32 @@ export function BlogsManager({
                   Author Name
                 </label>
                 <Input
-                  required
                   placeholder="Author full name"
                   value={form.author_name}
-                  onChange={(e) =>
-                    setForm({ ...form, author_name: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, author_name: e.target.value });
+                    if (errors.author_name) {
+                      setErrors((prev) => ({ ...prev, author_name: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.author_name} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
                   Author Role
                 </label>
                 <Input
-                  required
                   placeholder="e.g., Software Architect"
                   value={form.author_role}
-                  onChange={(e) =>
-                    setForm({ ...form, author_role: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, author_role: e.target.value });
+                    if (errors.author_role) {
+                      setErrors((prev) => ({ ...prev, author_role: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.author_role} />
               </div>
             </div>
 
@@ -376,7 +404,7 @@ export function BlogsManager({
         </CardContent>
       </Card>
 
-      <div className="lg:col-span-7 space-y-3">
+      <div className="lg:col-span-7 space-y-3 max-h-[760px] overflow-y-auto pr-1">
         {posts.map((post) => (
           <Card key={post.id} className="border border-border">
             <CardContent className="p-4 flex items-center justify-between gap-4">

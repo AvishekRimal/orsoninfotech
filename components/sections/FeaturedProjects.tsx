@@ -10,8 +10,18 @@ import { ProjectDetailsModal } from "@/components/shared/ProjectDetailsModal";
 import { getLinkProps } from "@/lib/utils";
 import type { ProjectItem } from "@/lib/types";
 
-const FeaturedProjects = ({ projects }: { projects: ProjectItem[] }) => {
+const FeaturedProjects = ({
+  projects,
+  totalCount,
+}: {
+  projects: ProjectItem[];
+  totalCount?: number;
+}) => {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const remainingCount = Math.max(
+    0,
+    (totalCount ?? projects.length) - projects.length
+  );
 
   return (
     <section className="py-12 sm:py-16 lg:py-20">
@@ -45,7 +55,7 @@ const FeaturedProjects = ({ projects }: { projects: ProjectItem[] }) => {
           >
             <Button variant="outline" size="sm" className="group" asChild>
               <Link href="/projects">
-                View All Projects
+                View All Projects{remainingCount > 0 ? ` (${remainingCount} more)` : ""}
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
@@ -135,7 +145,7 @@ const FeaturedProjects = ({ projects }: { projects: ProjectItem[] }) => {
         </div>
 
         {/* DESKTOP GRID */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5">
           {projects.map((project, index) => {
             const cardLaunchProps = getLinkProps(project.project_url);
             return (

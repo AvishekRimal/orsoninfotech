@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/field-error";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { contactFormSchema, validateWithSchema } from "@/lib/validation";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -17,6 +19,7 @@ export default function ContactPage() {
     subject: "",
     message: "",
   });
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -25,10 +28,19 @@ export default function ContactPage() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(contactFormSchema, formData);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     setIsLoading(true);
 
     try {
@@ -197,7 +209,7 @@ export default function ContactPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form noValidate onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid md:grid-cols-2 gap-5">
                       <div>
                         <label
@@ -211,10 +223,10 @@ export default function ContactPage() {
                           name="name"
                           value={formData.name}
                           onChange={handleInputChange}
-                          required
                           placeholder="Your full name"
                           className="h-11 text-xs sm:text-sm"
                         />
+                        <FieldError message={errors.name} />
                       </div>
                       <div>
                         <label
@@ -229,10 +241,10 @@ export default function ContactPage() {
                           type="email"
                           value={formData.email}
                           onChange={handleInputChange}
-                          required
                           placeholder="you@example.com"
                           className="h-11 text-xs sm:text-sm"
                         />
+                        <FieldError message={errors.email} />
                       </div>
                     </div>
 
@@ -248,10 +260,10 @@ export default function ContactPage() {
                         name="subject"
                         value={formData.subject}
                         onChange={handleInputChange}
-                        required
                         placeholder="What's this about?"
                         className="h-11 text-xs sm:text-sm"
                       />
+                      <FieldError message={errors.subject} />
                     </div>
 
                     <div>
@@ -266,11 +278,11 @@ export default function ContactPage() {
                         name="message"
                         value={formData.message}
                         onChange={handleInputChange}
-                        required
                         placeholder="Your message..."
                         rows={5}
                         className="resize-none text-xs sm:text-sm min-h-[120px]"
                       />
+                      <FieldError message={errors.message} />
                     </div>
 
                     <Button

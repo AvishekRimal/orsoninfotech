@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2, Save, X, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { heroStatSchema, validateWithSchema } from "@/lib/validation";
 import type { HeroStat } from "@/lib/types";
 
 export function StatsManager({
@@ -25,6 +27,7 @@ export function StatsManager({
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [savingHeroImage, setSavingHeroImage] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     label: "",
     value: "",
@@ -36,6 +39,7 @@ export function StatsManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setErrors({});
     setForm({
       label: "",
       value: "",
@@ -48,6 +52,7 @@ export function StatsManager({
 
   const handleEdit = (stat: HeroStat) => {
     setEditingId(stat.id);
+    setErrors({});
     setForm({
       label: stat.label,
       value: String(stat.value),
@@ -60,6 +65,12 @@ export function StatsManager({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(heroStatSchema, form);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     try {
       const payload = {
         ...form,
@@ -192,15 +203,18 @@ export function StatsManager({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-1">Label</label>
               <Input
-                required
                 placeholder="e.g., Projects Delivered"
                 value={form.label}
-                onChange={(e) => setForm({ ...form, label: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, label: e.target.value });
+                  if (errors.label) setErrors((prev) => ({ ...prev, label: "" }));
+                }}
               />
+              <FieldError message={errors.label} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -210,13 +224,14 @@ export function StatsManager({
                 </label>
                 <Input
                   type="number"
-                  required
                   placeholder="e.g., 150"
                   value={form.value}
-                  onChange={(e) =>
-                    setForm({ ...form, value: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, value: e.target.value });
+                    if (errors.value) setErrors((prev) => ({ ...prev, value: "" }));
+                  }}
                 />
+                <FieldError message={errors.value} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
@@ -234,11 +249,13 @@ export function StatsManager({
               <div>
                 <label className="block text-xs font-semibold mb-1">Icon</label>
                 <select
-                  required
                   value={form.icon_name}
-                  onChange={(e) =>
-                    setForm({ ...form, icon_name: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, icon_name: e.target.value });
+                    if (errors.icon_name) {
+                      setErrors((prev) => ({ ...prev, icon_name: "" }));
+                    }
+                  }}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="" disabled>
@@ -250,6 +267,7 @@ export function StatsManager({
                     </option>
                   ))}
                 </select>
+                <FieldError message={errors.icon_name} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
@@ -259,10 +277,14 @@ export function StatsManager({
                   type="number"
                   placeholder="1"
                   value={form.display_order}
-                  onChange={(e) =>
-                    setForm({ ...form, display_order: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, display_order: e.target.value });
+                    if (errors.display_order) {
+                      setErrors((prev) => ({ ...prev, display_order: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.display_order} />
               </div>
             </div>
 

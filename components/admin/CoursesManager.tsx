@@ -5,10 +5,12 @@ import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { courseSchema, validateWithSchema } from "@/lib/validation";
 import type { CourseItem } from "@/lib/types";
 
 export function CoursesManager({
@@ -21,6 +23,7 @@ export function CoursesManager({
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -40,6 +43,7 @@ export function CoursesManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setErrors({});
     setForm({
       title: "",
       category: "",
@@ -60,6 +64,7 @@ export function CoursesManager({
 
   const handleEdit = (c: CourseItem) => {
     setEditingId(c.id);
+    setErrors({});
     setForm({
       title: c.title,
       category: c.category,
@@ -80,6 +85,12 @@ export function CoursesManager({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(courseSchema, form);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     try {
       const payload = {
         ...form,
@@ -153,25 +164,28 @@ export function CoursesManager({
   }, [courses, search]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <Card className="lg:col-span-5 border border-border">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <Card className="lg:col-span-5 border border-border self-start">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             {editingId ? "Edit Training Course" : "Add Training Course"}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form noValidate onSubmit={handleSubmit} className="space-y-3.5">
             <div>
               <label className="block text-xs font-semibold mb-1">
                 Course Title
               </label>
               <Input
-                required
                 placeholder="e.g., Full Stack MERN Development"
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                }}
               />
+              <FieldError message={errors.title} />
             </div>
 
             <div>
@@ -179,13 +193,16 @@ export function CoursesManager({
                 Category
               </label>
               <Input
-                required
                 placeholder="e.g., AI & ML"
                 value={form.category}
-                onChange={(e) =>
-                  setForm({ ...form, category: e.target.value })
-                }
+                onChange={(e) => {
+                  setForm({ ...form, category: e.target.value });
+                  if (errors.category) {
+                    setErrors((prev) => ({ ...prev, category: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.category} />
             </div>
 
             <div>
@@ -193,14 +210,17 @@ export function CoursesManager({
                 Description
               </label>
               <Textarea
-                required
                 rows={3}
                 placeholder="Brief overview of the course..."
                 value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={(e) => {
+                  setForm({ ...form, description: e.target.value });
+                  if (errors.description) {
+                    setErrors((prev) => ({ ...prev, description: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.description} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -209,27 +229,32 @@ export function CoursesManager({
                   Duration
                 </label>
                 <Input
-                  required
                   placeholder="e.g., 2 Months"
                   value={form.duration}
-                  onChange={(e) =>
-                    setForm({ ...form, duration: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, duration: e.target.value });
+                    if (errors.duration) {
+                      setErrors((prev) => ({ ...prev, duration: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.duration} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
                   Level
                 </label>
                 <select
-                  required
                   value={form.level}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setForm({
                       ...form,
                       level: e.target.value as "" | CourseItem["level"],
-                    })
-                  }
+                    });
+                    if (errors.level) {
+                      setErrors((prev) => ({ ...prev, level: "" }));
+                    }
+                  }}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="" disabled>
@@ -240,6 +265,7 @@ export function CoursesManager({
                   <option value="Advanced">Advanced</option>
                   <option value="All Levels">All Levels</option>
                 </select>
+                <FieldError message={errors.level} />
               </div>
             </div>
 
@@ -248,11 +274,14 @@ export function CoursesManager({
                 Course Details Link
               </label>
               <Input
-                required
                 placeholder="https://example.com/course-details"
                 value={form.link}
-                onChange={(e) => setForm({ ...form, link: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, link: e.target.value });
+                  if (errors.link) setErrors((prev) => ({ ...prev, link: "" }));
+                }}
               />
+              <FieldError message={errors.link} />
             </div>
 
             <div>

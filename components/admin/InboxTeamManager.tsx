@@ -4,10 +4,12 @@ import { useState } from "react";
 import { Plus, Pencil, Trash2, Save, X, Mail, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { teamMemberSchema, validateWithSchema } from "@/lib/validation";
 import type {
   ContactMessageItem,
   CourseInquiryItem,
@@ -32,9 +34,11 @@ export function InboxTeamManager({
   const [imageId, setImageId] = useState<number | null>(null);
   const [memberOrder, setMemberOrder] = useState(0);
   const [memberActive, setMemberActive] = useState(true);
+  const [memberErrors, setMemberErrors] = useState<Record<string, string>>({});
 
   const resetMemberForm = () => {
     setEditingMemberId(null);
+    setMemberErrors({});
     setName("");
     setRole("");
     setImageId(null);
@@ -44,6 +48,7 @@ export function InboxTeamManager({
 
   const handleEditMember = (member: TeamMemberItem) => {
     setEditingMemberId(member.id);
+    setMemberErrors({});
     setName(member.name);
     setRole(member.role);
     setImageId(member.image_id);
@@ -53,6 +58,15 @@ export function InboxTeamManager({
 
   const handleSubmitMember = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(teamMemberSchema, {
+      name,
+      role,
+    });
+    if (fieldErrors) {
+      setMemberErrors(fieldErrors);
+      return;
+    }
+    setMemberErrors({});
     try {
       if (editingMemberId) {
         await apiFetch(`/api/team/${editingMemberId}`, {
@@ -250,19 +264,33 @@ export function InboxTeamManager({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmitMember} className="space-y-3.5">
-              <Input
-                required
-                placeholder="Full Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <Input
-                required
-                placeholder="Role / Title"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              />
+            <form noValidate onSubmit={handleSubmitMember} className="space-y-3.5">
+              <div>
+                <Input
+                  placeholder="Full Name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (memberErrors.name) {
+                      setMemberErrors((prev) => ({ ...prev, name: "" }));
+                    }
+                  }}
+                />
+                <FieldError message={memberErrors.name} />
+              </div>
+              <div>
+                <Input
+                  placeholder="Role / Title"
+                  value={role}
+                  onChange={(e) => {
+                    setRole(e.target.value);
+                    if (memberErrors.role) {
+                      setMemberErrors((prev) => ({ ...prev, role: "" }));
+                    }
+                  }}
+                />
+                <FieldError message={memberErrors.role} />
+              </div>
               <DbImageUpload
                 label="Member Photo"
                 imageId={imageId}

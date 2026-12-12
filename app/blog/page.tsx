@@ -4,6 +4,6 @@ import { fetchAllBlogs } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 export default async function BlogIndexPage() {
-  const { posts, categories } = await fetchAllBlogs();
-  return <BlogIndexClient posts={posts} categories={categories} />;
+  const { posts, categories, total } = await fetchAllBlogs(12, 0);
+  return <BlogIndexClient posts={posts} categories={categories} total={total} />;
 }

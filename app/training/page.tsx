@@ -4,6 +4,6 @@ import { fetchAllCourses } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 export default async function TrainingPage() {
-  const { courses } = await fetchAllCourses();
-  return <TrainingClient courses={courses} />;
+  const { courses, total } = await fetchAllCourses(12, 0);
+  return <TrainingClient courses={courses} total={total} />;
 }

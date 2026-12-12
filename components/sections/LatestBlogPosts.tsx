@@ -7,7 +7,17 @@ import { ArrowRight, Calendar, Clock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BlogPostItem } from "@/lib/types";
 
-export default function LatestBlogPosts({ posts }: { posts: BlogPostItem[] }) {
+export default function LatestBlogPosts({
+  posts,
+  totalCount,
+}: {
+  posts: BlogPostItem[];
+  totalCount?: number;
+}) {
+  const remainingCount = Math.max(
+    0,
+    (totalCount ?? posts.length) - posts.length
+  );
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-background relative">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
@@ -41,7 +51,7 @@ export default function LatestBlogPosts({ posts }: { posts: BlogPostItem[] }) {
           >
             <Button variant="outline" size="sm" className="group" asChild>
               <Link href="/blog">
-                Explore All Articles
+                Explore All Articles{remainingCount > 0 ? ` (${remainingCount} more)` : ""}
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
@@ -87,7 +97,7 @@ export default function LatestBlogPosts({ posts }: { posts: BlogPostItem[] }) {
         </div>
 
         {/* DESKTOP GRID */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5">
           {posts.map((post, index) => (
             <motion.article
               key={post.slug}

@@ -46,14 +46,17 @@ export async function fetchHomeData() {
       apiFetch<{ services: ServiceItem[] }>("/api/services").catch(() => ({
         services: [],
       })),
-      apiFetch<{ projects: ProjectItem[] }>(
-        "/api/projects?featured=true&limit=3"
-      ).catch(() => ({ projects: [] })),
-      apiFetch<{ courses: CourseItem[] }>(
-        "/api/courses?featured=true&limit=3"
-      ).catch(() => ({ courses: [] })),
-      apiFetch<{ posts: BlogPostItem[] }>("/api/blogs?limit=3").catch(() => ({
+      apiFetch<{ projects: ProjectItem[]; totalActive?: number }>(
+        "/api/projects?featured=true&limit=4"
+      ).catch(() => ({ projects: [], totalActive: 0 })),
+      apiFetch<{ courses: CourseItem[]; totalActive?: number }>(
+        "/api/courses?featured=true&limit=4"
+      ).catch(() => ({ courses: [], totalActive: 0 })),
+      apiFetch<{ posts: BlogPostItem[]; totalActive?: number }>(
+        "/api/blogs?limit=4"
+      ).catch(() => ({
         posts: [],
+        totalActive: 0,
       })),
       apiFetch<{ hero_image_url?: string | null }>("/api/settings/hero").catch(
         () => ({ hero_image_url: null })
@@ -64,33 +67,54 @@ export async function fetchHomeData() {
     stats: statsRes.stats,
     services: servicesRes.services,
     featuredProjects: projectsRes.projects,
+    totalProjects: projectsRes.totalActive ?? projectsRes.projects.length,
     featuredCourses: coursesRes.courses,
+    totalCourses: coursesRes.totalActive ?? coursesRes.courses.length,
     latestPosts: blogsRes.posts,
+    totalPosts: blogsRes.totalActive ?? blogsRes.posts.length,
     heroImageUrl: heroRes.hero_image_url || null,
   };
 }
 
-export async function fetchAllProjects() {
-  return apiFetch<{ projects: ProjectItem[] }>("/api/projects").catch(() => ({
+export async function fetchAllProjects(limit = 12, offset = 0) {
+  return apiFetch<{
+    projects: ProjectItem[];
+    categories: string[];
+    total: number;
+    hasMore: boolean;
+  }>(`/api/projects?limit=${limit}&offset=${offset}`).catch(() => ({
     projects: [],
+    categories: ["All"],
+    total: 0,
+    hasMore: false,
   }));
 }
 
-export async function fetchAllCourses() {
-  return apiFetch<{ courses: CourseItem[]; categories: string[] }>(
-    "/api/courses"
-  ).catch(() => ({
+export async function fetchAllCourses(limit = 12, offset = 0) {
+  return apiFetch<{
+    courses: CourseItem[];
+    categories: string[];
+    total: number;
+    hasMore: boolean;
+  }>(`/api/courses?limit=${limit}&offset=${offset}`).catch(() => ({
     courses: [],
     categories: ["All"],
+    total: 0,
+    hasMore: false,
   }));
 }
 
-export async function fetchAllBlogs() {
-  return apiFetch<{ posts: BlogPostItem[]; categories: string[] }>(
-    "/api/blogs"
-  ).catch(() => ({
+export async function fetchAllBlogs(limit = 12, offset = 0) {
+  return apiFetch<{
+    posts: BlogPostItem[];
+    categories: string[];
+    total: number;
+    hasMore: boolean;
+  }>(`/api/blogs?limit=${limit}&offset=${offset}`).catch(() => ({
     posts: [],
     categories: ["All"],
+    total: 0,
+    hasMore: false,
   }));
 }
 

@@ -7,20 +7,32 @@ import Image from "next/image";
 import { Lock, Mail, ArrowRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { adminLoginSchema, validateWithSchema } from "@/lib/validation";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(adminLoginSchema, {
+      email,
+      password,
+    });
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     setLoading(true);
     try {
       await apiFetch("/api/auth/login", {
@@ -78,7 +90,7 @@ export default function AdminLoginPage() {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1.5">
                 Admin Email
@@ -87,13 +99,16 @@ export default function AdminLoginPage() {
                 <Mail className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
                 <Input
                   type="email"
-                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                  }}
                   className="pl-9 h-10 text-sm"
                   placeholder="Enter admin email"
                 />
               </div>
+              <FieldError message={errors.email} />
             </div>
 
             <div>
@@ -104,13 +119,18 @@ export default function AdminLoginPage() {
                 <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
                 <Input
                   type="password"
-                  required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errors.password) {
+                      setErrors((prev) => ({ ...prev, password: "" }));
+                    }
+                  }}
                   className="pl-9 h-10 text-sm"
                   placeholder="Enter admin password"
                 />
               </div>
+              <FieldError message={errors.password} />
             </div>
 
             <Button

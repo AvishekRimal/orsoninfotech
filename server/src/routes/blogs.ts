@@ -69,6 +69,7 @@ router.get("/", async (req: Request, res: Response) => {
     const search =
       typeof req.query.search === "string" ? req.query.search.trim() : "";
     const limit = req.query.limit ? Number(req.query.limit) : null;
+    const offset = req.query.offset ? Math.max(0, Number(req.query.offset) || 0) : 0;
 
     const conditions: string[] = [];
     const params: unknown[] = [];
@@ -93,20 +94,33 @@ router.get("/", async (req: Request, res: Response) => {
 
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
     let sql = `SELECT * FROM blog_posts ${where} ORDER BY is_featured DESC, id DESC`;
+    const queryParams = [...params];
     if (limit && Number.isInteger(limit) && limit > 0) {
-      sql += " LIMIT ?";
-      params.push(limit);
+      sql += " LIMIT ? OFFSET ?";
+      queryParams.push(limit, offset);
     }
 
     const db = getPool();
-    const rows = await db.query<DbRow[]>(sql, params);
-    const catRows = await db.query<DbRow[]>(
-      "SELECT DISTINCT category FROM blog_posts WHERE is_published = 1 ORDER BY category ASC"
-    );
+    const [rows, countRows, activeCountRows, catRows] = await Promise.all([
+      db.query<DbRow[]>(sql, queryParams),
+      db.query<DbRow[]>(`SELECT COUNT(*) AS total FROM blog_posts ${where}`, params),
+      db.query<DbRow[]>(
+        "SELECT COUNT(*) AS total FROM blog_posts WHERE is_published = 1"
+      ),
+      db.query<DbRow[]>(
+        "SELECT DISTINCT category FROM blog_posts WHERE is_published = 1 ORDER BY category ASC"
+      ),
+    ]);
+
+    const total = Number(countRows[0]?.total ?? 0);
+    const totalActive = Number(activeCountRows[0]?.total ?? 0);
 
     res.json({
       posts: rows.map(formatBlog),
       categories: ["All", ...catRows.map((c) => String(c.category))],
+      total,
+      totalActive,
+      hasMore: offset + rows.length < total,
     });
   } catch (err) {
     console.error("Error fetching blog posts:", err);

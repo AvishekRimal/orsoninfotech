@@ -10,19 +10,25 @@ import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import type { BlogPostItem } from "@/lib/types";
 
+const PAGE_SIZE = 12;
+
 export default function BlogIndexClient({
   posts,
   categories,
+  total,
 }: {
   posts: BlogPostItem[];
   categories: string[];
+  total: number;
 }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
   const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>(posts);
+  const [totalCount, setTotalCount] = useState<number>(total);
   const [blogCategories, setBlogCategories] = useState<string[]>(categories);
   const [isSearching, setIsSearching] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const hasMountedRef = useRef(false);
 
   useEffect(() => {
@@ -35,7 +41,10 @@ export default function BlogIndexClient({
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const params = new URLSearchParams();
+        const params = new URLSearchParams({
+          limit: String(PAGE_SIZE),
+          offset: "0",
+        });
         if (selectedCategory !== "All") {
           params.set("category", selectedCategory);
         }
@@ -47,11 +56,13 @@ export default function BlogIndexClient({
         const data = await apiFetch<{
           posts: BlogPostItem[];
           categories: string[];
+          total: number;
         }>(`/api/blogs${qs ? `?${qs}` : ""}`, {
           signal: controller.signal,
         });
 
         setBlogPosts(data.posts);
+        setTotalCount(data.total);
         if (data.categories?.length) {
           setBlogCategories(data.categories);
         }
@@ -71,6 +82,40 @@ export default function BlogIndexClient({
       controller.abort();
     };
   }, [searchQuery, selectedCategory]);
+
+  const handleLoadMore = async () => {
+    if (isLoadingMore || blogPosts.length >= totalCount) return;
+    setIsLoadingMore(true);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(blogPosts.length),
+      });
+      if (selectedCategory !== "All") {
+        params.set("category", selectedCategory);
+      }
+      if (searchQuery.trim()) {
+        params.set("search", searchQuery.trim());
+      }
+      const data = await apiFetch<{
+        posts: BlogPostItem[];
+        total: number;
+      }>(`/api/blogs?${params.toString()}`);
+
+      setBlogPosts((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        const next = data.posts.filter((p) => !seen.has(p.id));
+        return [...prev, ...next];
+      });
+      setTotalCount(data.total);
+    } catch (err) {
+      console.error("Load more blogs error:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  const remainingCount = Math.max(0, totalCount - blogPosts.length);
 
   const featuredPost = useMemo(() => {
     return posts.find((post) => post.featured) || posts[0];
@@ -251,7 +296,7 @@ export default function BlogIndexClient({
               <span className="text-xs font-medium text-muted-foreground">
                 {isSearching
                   ? "Searching..."
-                  : `${blogPosts.length} ${blogPosts.length === 1 ? "article" : "articles"}`}
+                  : `Showing ${blogPosts.length} of ${totalCount} ${totalCount === 1 ? "article" : "articles"}`}
               </span>
             </div>
 
@@ -283,6 +328,7 @@ export default function BlogIndexClient({
                 </Button>
               </motion.div>
             ) : (
+              <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 <AnimatePresence mode="popLayout">
                   {blogPosts.map((post, index) => (
@@ -362,6 +408,28 @@ export default function BlogIndexClient({
                   ))}
                 </AnimatePresence>
               </div>
+
+              {remainingCount > 0 && (
+                <div className="mt-10 flex justify-center">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Loading more...
+                      </>
+                    ) : (
+                      `Load More Articles (${remainingCount} remaining)`
+                    )}
+                  </Button>
+                </div>
+              )}
+              </>
             )}
           </div>
         </section>

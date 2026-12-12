@@ -5,10 +5,12 @@ import { Plus, Pencil, Trash2, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DynamicIcon, AVAILABLE_ICON_NAMES } from "@/components/shared/DynamicIcon";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { serviceSchema, validateWithSchema } from "@/lib/validation";
 import type { ServiceItem } from "@/lib/types";
 
 export function ServicesManager({
@@ -20,6 +22,7 @@ export function ServicesManager({
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -31,6 +34,7 @@ export function ServicesManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setErrors({});
     setForm({
       title: "",
       description: "",
@@ -43,6 +47,7 @@ export function ServicesManager({
 
   const handleEdit = (svc: ServiceItem) => {
     setEditingId(svc.id);
+    setErrors({});
     setForm({
       title: svc.title,
       description: svc.description,
@@ -55,6 +60,12 @@ export function ServicesManager({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(serviceSchema, form);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     try {
       const payload = {
         ...form,
@@ -111,23 +122,26 @@ export function ServicesManager({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <Card className="lg:col-span-5 border border-border">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <Card className="lg:col-span-5 border border-border self-start">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             {editingId ? "Edit Service" : "Add Service"}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-1">Title</label>
               <Input
-                required
                 placeholder="e.g., Web Development"
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                }}
               />
+              <FieldError message={errors.title} />
             </div>
 
             <div>
@@ -135,24 +149,29 @@ export function ServicesManager({
                 Description
               </label>
               <Textarea
-                required
                 rows={3}
                 value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={(e) => {
+                  setForm({ ...form, description: e.target.value });
+                  if (errors.description) {
+                    setErrors((prev) => ({ ...prev, description: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.description} />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold mb-1">Icon</label>
                 <select
-                  required
                   value={form.icon_name}
-                  onChange={(e) =>
-                    setForm({ ...form, icon_name: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, icon_name: e.target.value });
+                    if (errors.icon_name) {
+                      setErrors((prev) => ({ ...prev, icon_name: "" }));
+                    }
+                  }}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="" disabled>
@@ -164,6 +183,7 @@ export function ServicesManager({
                     </option>
                   ))}
                 </select>
+                <FieldError message={errors.icon_name} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
@@ -177,7 +197,7 @@ export function ServicesManager({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 items-center">
+            <div className="grid grid-cols-2 gap-3 items-start">
               <div>
                 <label className="block text-xs font-semibold mb-1">
                   Display Order
@@ -186,10 +206,14 @@ export function ServicesManager({
                   type="number"
                   placeholder="1"
                   value={form.display_order}
-                  onChange={(e) =>
-                    setForm({ ...form, display_order: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setForm({ ...form, display_order: e.target.value });
+                    if (errors.display_order) {
+                      setErrors((prev) => ({ ...prev, display_order: "" }));
+                    }
+                  }}
                 />
+                <FieldError message={errors.display_order} />
               </div>
               <label className="flex items-center gap-2 text-xs font-medium cursor-pointer pt-5">
                 <input
@@ -219,7 +243,7 @@ export function ServicesManager({
         </CardContent>
       </Card>
 
-      <div className="lg:col-span-7 space-y-3">
+      <div className="lg:col-span-7 space-y-3 max-h-[500px] overflow-y-auto pr-1">
         {services.map((svc) => (
           <Card key={svc.id} className="border border-border">
             <CardContent className="p-4 flex items-start justify-between gap-4">

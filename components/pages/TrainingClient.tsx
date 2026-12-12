@@ -7,8 +7,6 @@ import {
   ExternalLink,
   Clock,
   Award,
-  ChevronLeft,
-  ChevronRight,
   BookOpen,
   Send,
   X,
@@ -21,29 +19,35 @@ import CTA from "@/components/sections/CTA";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { apiFetch } from "@/lib/api";
 import { getLinkProps } from "@/lib/utils";
+import { courseInquirySchema, validateWithSchema } from "@/lib/validation";
 import type { CourseItem } from "@/lib/types";
 
-const ITEMS_PER_PAGE = 9;
+const PAGE_SIZE = 12;
 
 export default function TrainingClient({
   courses,
+  total,
 }: {
   courses: CourseItem[];
+  total: number;
 }) {
   const { toast } = useToast();
   const [selectedLevel, setSelectedLevel] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
 
   const [catalogCourses, setCatalogCourses] = useState<CourseItem[]>(courses);
+  const [totalCount, setTotalCount] = useState<number>(total);
   const [isSearching, setIsSearching] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const hasMountedRef = useRef(false);
 
   const [activeInquiryCourse, setActiveInquiryCourse] =
     useState<CourseItem | null>(null);
   const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [inquiryErrors, setInquiryErrors] = useState<Record<string, string>>({});
   const [inquiryData, setInquiryData] = useState({
     name: "",
     email: "",
@@ -61,7 +65,10 @@ export default function TrainingClient({
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const params = new URLSearchParams();
+        const params = new URLSearchParams({
+          limit: String(PAGE_SIZE),
+          offset: "0",
+        });
         if (selectedLevel !== "All") {
           params.set("level", selectedLevel);
         }
@@ -72,11 +79,13 @@ export default function TrainingClient({
         const qs = params.toString();
         const data = await apiFetch<{
           courses: CourseItem[];
+          total: number;
         }>(`/api/courses${qs ? `?${qs}` : ""}`, {
           signal: controller.signal,
         });
 
         setCatalogCourses(data.courses);
+        setTotalCount(data.total);
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") {
           console.error("Course search API error:", err);
@@ -94,16 +103,39 @@ export default function TrainingClient({
     };
   }, [searchQuery, selectedLevel]);
 
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    setCurrentPage(1);
+  const handleLoadMore = async () => {
+    if (isLoadingMore || catalogCourses.length >= totalCount) return;
+    setIsLoadingMore(true);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(catalogCourses.length),
+      });
+      if (selectedLevel !== "All") {
+        params.set("level", selectedLevel);
+      }
+      if (searchQuery.trim()) {
+        params.set("search", searchQuery.trim());
+      }
+      const data = await apiFetch<{
+        courses: CourseItem[];
+        total: number;
+      }>(`/api/courses?${params.toString()}`);
+
+      setCatalogCourses((prev) => {
+        const seen = new Set(prev.map((c) => c.id));
+        const next = data.courses.filter((c) => !seen.has(c.id));
+        return [...prev, ...next];
+      });
+      setTotalCount(data.total);
+    } catch (err) {
+      console.error("Load more courses error:", err);
+    } finally {
+      setIsLoadingMore(false);
+    }
   };
 
-  const totalPages = Math.ceil(catalogCourses.length / ITEMS_PER_PAGE) || 1;
-  const paginatedCourses = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return catalogCourses.slice(start, start + ITEMS_PER_PAGE);
-  }, [catalogCourses, currentPage]);
+  const remainingCount = Math.max(0, totalCount - catalogCourses.length);
 
   const recommendedList = useMemo(() => {
     return courses.filter((course) => course.recommended);
@@ -112,6 +144,17 @@ export default function TrainingClient({
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeInquiryCourse) return;
+
+    const fieldErrors = await validateWithSchema(
+      courseInquirySchema,
+      inquiryData
+    );
+    if (fieldErrors) {
+      setInquiryErrors(fieldErrors);
+      return;
+    }
+
+    setInquiryErrors({});
     setInquirySubmitting(true);
 
     try {
@@ -212,7 +255,7 @@ export default function TrainingClient({
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => handleSearchChange(e.target.value)}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by topic (e.g., Python, Next.js, DevOps, AI)..."
                     className="w-full pl-10 pr-16 py-2.5 rounded-xl bg-card border border-border focus:border-secondary focus:ring-2 focus:ring-secondary/20 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground outline-none shadow-sm transition-all"
                   />
@@ -221,7 +264,7 @@ export default function TrainingClient({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleSearchChange("")}
+                      onClick={() => setSearchQuery("")}
                       className="absolute right-1.5 h-7 px-2.5 text-xs"
                     >
                       Clear
@@ -299,7 +342,10 @@ export default function TrainingClient({
                               type="button"
                               variant="link"
                               size="sm"
-                              onClick={() => setActiveInquiryCourse(course)}
+                              onClick={() => {
+                                setInquiryErrors({});
+                                setActiveInquiryCourse(course);
+                              }}
                               className="text-[11px]"
                             >
                               Quick Inquiry
@@ -353,7 +399,6 @@ export default function TrainingClient({
                   variant={selectedLevel === level ? "soft" : "ghost"}
                   onClick={() => {
                     setSelectedLevel(level);
-                    setCurrentPage(1);
                   }}
                   className="h-7 px-2.5 text-xs"
                 >
@@ -374,7 +419,7 @@ export default function TrainingClient({
               <span className="text-xs font-medium text-muted-foreground">
                 {isSearching
                   ? "Searching..."
-                  : `Showing ${paginatedCourses.length} of ${catalogCourses.length} courses`}
+                  : `Showing ${catalogCourses.length} of ${totalCount} courses`}
               </span>
             </div>
 
@@ -392,7 +437,7 @@ export default function TrainingClient({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    handleSearchChange("");
+                    setSearchQuery("");
                     setSelectedLevel("All");
                   }}
                   className="mt-5"
@@ -404,7 +449,7 @@ export default function TrainingClient({
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   <AnimatePresence mode="popLayout">
-                    {paginatedCourses.map((course, index) => {
+                    {catalogCourses.map((course, index) => {
                       const detailsLink = getLinkProps(course.link);
                       const enrollLink = getLinkProps(course.enrollLink);
                       return (
@@ -508,7 +553,10 @@ export default function TrainingClient({
                               type="button"
                               variant="link"
                               size="sm"
-                              onClick={() => setActiveInquiryCourse(course)}
+                              onClick={() => {
+                                setInquiryErrors({});
+                                setActiveInquiryCourse(course);
+                              }}
                               className="text-[11px] text-muted-foreground hover:text-secondary"
                             >
                               Need guidance? Instant Inquiry
@@ -521,46 +569,23 @@ export default function TrainingClient({
                   </AnimatePresence>
                 </div>
 
-                {totalPages > 1 && (
-                  <div className="mt-10 flex items-center justify-center gap-2">
+                {remainingCount > 0 && (
+                  <div className="mt-10 flex justify-center">
                     <Button
                       type="button"
                       variant="outline"
-                      size="icon"
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      aria-label="Previous Page"
+                      size="lg"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
                     >
-                      <ChevronLeft className="w-4 h-4" />
-                    </Button>
-
-                    <div className="flex items-center gap-1.5">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                        (page) => (
-                          <Button
-                            key={page}
-                            type="button"
-                            size="icon"
-                            variant={currentPage === page ? "gradient" : "outline"}
-                            onClick={() => setCurrentPage(page)}
-                          >
-                            {page}
-                          </Button>
-                        )
+                      {isLoadingMore ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Loading more...
+                        </>
+                      ) : (
+                        `Load More Courses (${remainingCount} remaining)`
                       )}
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      onClick={() =>
-                        setCurrentPage((p) => Math.min(totalPages, p + 1))
-                      }
-                      disabled={currentPage === totalPages}
-                      aria-label="Next Page"
-                    >
-                      <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
                 )}
@@ -600,20 +625,23 @@ export default function TrainingClient({
                   </span>
                 </p>
 
-                <form onSubmit={handleInquirySubmit} className="space-y-4">
+                <form noValidate onSubmit={handleInquirySubmit} className="space-y-4">
                   <div>
                     <label className="block text-xs font-medium text-foreground mb-1">
                       Full Name
                     </label>
                     <Input
-                      required
                       placeholder="Enter your name"
                       value={inquiryData.name}
-                      onChange={(e) =>
-                        setInquiryData({ ...inquiryData, name: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setInquiryData({ ...inquiryData, name: e.target.value });
+                        if (inquiryErrors.name) {
+                          setInquiryErrors((prev) => ({ ...prev, name: "" }));
+                        }
+                      }}
                       className="h-10 text-xs"
                     />
+                    <FieldError message={inquiryErrors.name} />
                   </div>
 
                   <div>
@@ -621,15 +649,18 @@ export default function TrainingClient({
                       Email Address
                     </label>
                     <Input
-                      required
                       type="email"
                       placeholder="Enter your email"
                       value={inquiryData.email}
-                      onChange={(e) =>
-                        setInquiryData({ ...inquiryData, email: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setInquiryData({ ...inquiryData, email: e.target.value });
+                        if (inquiryErrors.email) {
+                          setInquiryErrors((prev) => ({ ...prev, email: "" }));
+                        }
+                      }}
                       className="h-10 text-xs"
                     />
+                    <FieldError message={inquiryErrors.email} />
                   </div>
 
                   <div>
@@ -637,15 +668,18 @@ export default function TrainingClient({
                       Phone Number
                     </label>
                     <Input
-                      required
                       type="tel"
                       placeholder="Enter phone number"
                       value={inquiryData.phone}
-                      onChange={(e) =>
-                        setInquiryData({ ...inquiryData, phone: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setInquiryData({ ...inquiryData, phone: e.target.value });
+                        if (inquiryErrors.phone) {
+                          setInquiryErrors((prev) => ({ ...prev, phone: "" }));
+                        }
+                      }}
                       className="h-10 text-xs"
                     />
+                    <FieldError message={inquiryErrors.phone} />
                   </div>
 
                   <Button

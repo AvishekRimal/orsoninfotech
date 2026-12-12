@@ -20,8 +20,11 @@ export default async function HomePage() {
     stats,
     services,
     featuredProjects,
+    totalProjects,
     featuredCourses,
+    totalCourses,
     latestPosts,
+    totalPosts,
     heroImageUrl,
   } = await fetchHomeData();
 
@@ -29,9 +32,9 @@ export default async function HomePage() {
     <div className="min-h-screen bg-background">
       <Hero stats={stats} heroImage={heroImageUrl} />
       <Services services={services} />
-      <FeaturedProjects projects={featuredProjects} />
-      <FeaturedTraining courses={featuredCourses} />
-      <LatestBlogPosts posts={latestPosts} />
+      <FeaturedProjects projects={featuredProjects} totalCount={totalProjects} />
+      <FeaturedTraining courses={featuredCourses} totalCount={totalCourses} />
+      <LatestBlogPosts posts={latestPosts} totalCount={totalPosts} />
       <CTA />
     </div>
   );

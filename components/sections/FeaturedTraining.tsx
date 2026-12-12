@@ -8,7 +8,17 @@ import { Button } from "@/components/ui/button";
 import { getLinkProps } from "@/lib/utils";
 import type { CourseItem } from "@/lib/types";
 
-export default function FeaturedTraining({ courses }: { courses: CourseItem[] }) {
+export default function FeaturedTraining({
+  courses,
+  totalCount,
+}: {
+  courses: CourseItem[];
+  totalCount?: number;
+}) {
+  const remainingCount = Math.max(
+    0,
+    (totalCount ?? courses.length) - courses.length
+  );
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-muted/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
@@ -41,7 +51,7 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
           >
             <Button variant="outline" size="sm" className="group" asChild>
               <Link href="/training">
-                View All Courses
+                View All Courses{remainingCount > 0 ? ` (${remainingCount} more)` : ""}
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
@@ -131,7 +141,7 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
         </div>
 
         {/* DESKTOP GRID */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5">
           {courses.map((course, index) => {
             const detailsLink = getLinkProps(course.link);
             return (

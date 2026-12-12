@@ -5,10 +5,12 @@ import { Plus, Pencil, Trash2, Save, X, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldError } from "@/components/ui/field-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DbImageUpload } from "@/components/admin/DbImageUpload";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
+import { projectSchema, validateWithSchema } from "@/lib/validation";
 import type { ProjectItem } from "@/lib/types";
 
 export function ProjectsManager({
@@ -20,6 +22,7 @@ export function ProjectsManager({
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -34,6 +37,7 @@ export function ProjectsManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setErrors({});
     setForm({
       title: "",
       category: "",
@@ -49,6 +53,7 @@ export function ProjectsManager({
 
   const handleEdit = (p: ProjectItem) => {
     setEditingId(p.id);
+    setErrors({});
     setForm({
       title: p.title,
       category: p.category,
@@ -64,6 +69,12 @@ export function ProjectsManager({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const fieldErrors = await validateWithSchema(projectSchema, form);
+    if (fieldErrors) {
+      setErrors(fieldErrors);
+      return;
+    }
+    setErrors({});
     try {
       const payload = {
         ...form,
@@ -124,25 +135,28 @@ export function ProjectsManager({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <Card className="lg:col-span-5 border border-border">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <Card className="lg:col-span-5 border border-border self-start">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             {editingId ? "Edit Project" : "Add Project"}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold mb-1">
                 Project Title
               </label>
               <Input
-                required
                 placeholder="e.g., FinanceFlow Dashboard"
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, title: e.target.value });
+                  if (errors.title) setErrors((prev) => ({ ...prev, title: "" }));
+                }}
               />
+              <FieldError message={errors.title} />
             </div>
 
             <div>
@@ -150,11 +164,16 @@ export function ProjectsManager({
                 Category
               </label>
               <Input
-                required
                 placeholder="e.g., Web Application"
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, category: e.target.value });
+                  if (errors.category) {
+                    setErrors((prev) => ({ ...prev, category: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.category} />
             </div>
 
             <div>
@@ -162,14 +181,17 @@ export function ProjectsManager({
                 Description
               </label>
               <Textarea
-                required
                 rows={3}
                 placeholder="Describe the project..."
                 value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
+                onChange={(e) => {
+                  setForm({ ...form, description: e.target.value });
+                  if (errors.description) {
+                    setErrors((prev) => ({ ...prev, description: "" }));
+                  }
+                }}
               />
+              <FieldError message={errors.description} />
             </div>
 
             <div>
@@ -243,7 +265,7 @@ export function ProjectsManager({
         </CardContent>
       </Card>
 
-      <div className="lg:col-span-7 space-y-3">
+      <div className="lg:col-span-7 space-y-3 max-h-[600px] overflow-y-auto pr-1">
         {projects.map((project) => (
           <Card key={project.id} className="border border-border">
             <CardContent className="p-4 flex items-center justify-between gap-4">
