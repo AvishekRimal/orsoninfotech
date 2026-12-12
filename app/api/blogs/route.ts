@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       title,
       slug,
       excerpt,
-      category,
+      category = "",
       published_date = new Date().toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
@@ -64,8 +64,8 @@ export async function POST(req: NextRequest) {
       content = { intro: "", sections: [], conclusion: "" },
     } = await req.json();
 
-    if (!title || !excerpt || !category) {
-      return jsonError("Title, excerpt, and category are required", 400);
+    if (!title || !excerpt) {
+      return jsonError("Title and excerpt are required", 400);
     }
 
     const finalSlug = toSlug(slug || title) || `post-${Date.now()}`;
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
         finalSlug,
         String(title).trim(),
         String(excerpt).trim(),
-        String(category).trim(),
+        String(category || "").trim(),
         String(published_date).trim(),
         String(read_time).trim(),
         String(author_name).trim(),

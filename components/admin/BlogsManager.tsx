@@ -30,7 +30,6 @@ export function BlogsManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
-    category: "",
     excerpt: "",
     published_date: "",
     read_time: "",
@@ -52,7 +51,6 @@ export function BlogsManager({
     setErrors({});
     setForm({
       title: "",
-      category: "",
       excerpt: "",
       published_date: "",
       read_time: "",
@@ -76,7 +74,6 @@ export function BlogsManager({
     const firstSec = post.content?.sections?.[0];
     setForm({
       title: post.title,
-      category: post.category,
       excerpt: post.excerpt,
       published_date: post.published_date || post.date,
       read_time: post.read_time || post.readTime,
@@ -119,7 +116,6 @@ export function BlogsManager({
 
       const payload = {
         title: form.title,
-        category: form.category,
         excerpt: form.excerpt,
         published_date:
           form.published_date.trim() ||
@@ -221,35 +217,17 @@ export function BlogsManager({
               <FieldError message={errors.title} />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Category
-                </label>
-                <Input
-                  placeholder="e.g., Web Development"
-                  value={form.category}
-                  onChange={(e) => {
-                    setForm({ ...form, category: e.target.value });
-                    if (errors.category) {
-                      setErrors((prev) => ({ ...prev, category: "" }));
-                    }
-                  }}
-                />
-                <FieldError message={errors.category} />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Read Time
-                </label>
-                <Input
-                  placeholder="e.g., 5 min read"
-                  value={form.read_time}
-                  onChange={(e) =>
-                    setForm({ ...form, read_time: e.target.value })
-                  }
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Read Time
+              </label>
+              <Input
+                placeholder="e.g., 5 min read"
+                value={form.read_time}
+                onChange={(e) =>
+                  setForm({ ...form, read_time: e.target.value })
+                }
+              />
             </div>
 
             <div>
@@ -438,7 +416,7 @@ export function BlogsManager({
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground truncate">
-                    {post.category} • {post.date} • {post.author.name}
+                    {post.date} • {post.author.name}
                   </p>
                 </div>
               </div>

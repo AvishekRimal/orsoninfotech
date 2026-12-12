@@ -88,10 +88,14 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
           {/* Article Header */}
           <header className="mb-8 sm:mb-10">
             <div className="flex flex-wrap items-center gap-2.5 mb-3">
-              <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-secondary/10 text-secondary">
-                {post.category}
-              </span>
-              <span className="text-xs text-muted-foreground">•</span>
+              {post.category && (
+                <>
+                  <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-secondary/10 text-secondary">
+                    {post.category}
+                  </span>
+                  <span className="text-xs text-muted-foreground">•</span>
+                </>
+              )}
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Clock className="w-3.5 h-3.5" />
                 {post.readTime}
@@ -252,9 +256,11 @@ export default async function BlogPostDetailPage({ params }: PageProps) {
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
-                      <span className="text-[10px] font-semibold text-secondary uppercase tracking-wider">
-                        {relPost.category}
-                      </span>
+                      {relPost.category && (
+                        <span className="text-[10px] font-semibold text-secondary uppercase tracking-wider">
+                          {relPost.category}
+                        </span>
+                      )}
                       <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-secondary transition-colors line-clamp-2 mt-1 mb-2">
                         {relPost.title}
                       </h4>

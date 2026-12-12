@@ -26,7 +26,7 @@ export async function PUT(
     const {
       title,
       slug,
-      category,
+      category = "",
       category_icon = "💻",
       description,
       image_id = null,
@@ -52,7 +52,7 @@ export async function PUT(
       [
         finalSlug,
         String(title).trim(),
-        String(category).trim(),
+        String(category || "").trim(),
         String(category_icon).trim() || "💻",
         String(description).trim(),
         image_id ? Number(image_id) : null,

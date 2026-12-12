@@ -77,11 +77,13 @@ export default function FeaturedTraining({
                     sizes="85vw"
                     className="object-cover"
                   />
-                  <div className="absolute top-3 left-3">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60">
-                      <span>{course.category}</span>
-                    </span>
-                  </div>
+                  {course.category && (
+                    <div className="absolute top-3 left-3">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60">
+                        <span>{course.category}</span>
+                      </span>
+                    </div>
+                  )}
                   <div className="absolute top-3 right-3">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary text-white">
                       <Award className="w-3 h-3" />
@@ -166,11 +168,13 @@ export default function FeaturedTraining({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent opacity-80" />
 
-                  <div className="absolute top-3 left-3">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-xs">
-                      <span>{course.category}</span>
-                    </span>
-                  </div>
+                  {course.category && (
+                    <div className="absolute top-3 left-3">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-xs">
+                        <span>{course.category}</span>
+                      </span>
+                    </div>
+                  )}
 
                   <div className="absolute top-3 right-3">
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary text-white shadow-xs">

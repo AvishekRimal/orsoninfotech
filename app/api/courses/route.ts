@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const {
       title,
       slug,
-      category,
+      category = "",
       category_icon = "💻",
       description,
       image_id = null,
@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
       is_active = true,
     } = await req.json();
 
-    if (!title || !category || !description) {
-      return jsonError("Title, category, and description are required", 400);
+    if (!title || !description) {
+      return jsonError("Title and description are required", 400);
     }
 
     const finalSlug = toSlug(slug || title) || `course-${Date.now()}`;
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       [
         finalSlug,
         String(title).trim(),
-        String(category).trim(),
+        String(category || "").trim(),
         String(category_icon).trim() || "💻",
         String(description).trim(),
         image_id ? Number(image_id) : null,

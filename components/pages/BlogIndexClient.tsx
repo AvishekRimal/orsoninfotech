@@ -14,19 +14,15 @@ const PAGE_SIZE = 12;
 
 export default function BlogIndexClient({
   posts,
-  categories,
   total,
 }: {
   posts: BlogPostItem[];
-  categories: string[];
   total: number;
 }) {
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
   const [blogPosts, setBlogPosts] = useState<BlogPostItem[]>(posts);
   const [totalCount, setTotalCount] = useState<number>(total);
-  const [blogCategories, setBlogCategories] = useState<string[]>(categories);
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const hasMountedRef = useRef(false);
@@ -45,9 +41,6 @@ export default function BlogIndexClient({
           limit: String(PAGE_SIZE),
           offset: "0",
         });
-        if (selectedCategory !== "All") {
-          params.set("category", selectedCategory);
-        }
         if (searchQuery.trim()) {
           params.set("search", searchQuery.trim());
         }
@@ -55,7 +48,6 @@ export default function BlogIndexClient({
         const qs = params.toString();
         const data = await apiFetch<{
           posts: BlogPostItem[];
-          categories: string[];
           total: number;
         }>(`/api/blogs${qs ? `?${qs}` : ""}`, {
           signal: controller.signal,
@@ -63,9 +55,6 @@ export default function BlogIndexClient({
 
         setBlogPosts(data.posts);
         setTotalCount(data.total);
-        if (data.categories?.length) {
-          setBlogCategories(data.categories);
-        }
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") {
           console.error("Blog search API error:", err);
@@ -81,7 +70,7 @@ export default function BlogIndexClient({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery]);
 
   const handleLoadMore = async () => {
     if (isLoadingMore || blogPosts.length >= totalCount) return;
@@ -91,9 +80,6 @@ export default function BlogIndexClient({
         limit: String(PAGE_SIZE),
         offset: String(blogPosts.length),
       });
-      if (selectedCategory !== "All") {
-        params.set("category", selectedCategory);
-      }
       if (searchQuery.trim()) {
         params.set("search", searchQuery.trim());
       }
@@ -188,27 +174,11 @@ export default function BlogIndexClient({
                 </div>
               </motion.div>
             </div>
-
-            {/* Category Pills */}
-            <div className="mt-6 flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 max-w-4xl md:mx-auto">
-              {blogCategories.map((category) => (
-                <Button
-                  key={category}
-                  type="button"
-                  size="sm"
-                  variant={selectedCategory === category ? "gradient" : "outline"}
-                  onClick={() => setSelectedCategory(category)}
-                  className="shrink-0 h-8 text-xs"
-                >
-                  {category}
-                </Button>
-              ))}
-            </div>
           </div>
         </section>
 
         {/* Featured Post Banner */}
-        {!searchQuery && selectedCategory === "All" && featuredPost && (
+        {!searchQuery && featuredPost && (
           <section className="pb-8 sm:pb-10">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
               <motion.div
@@ -235,10 +205,14 @@ export default function BlogIndexClient({
                 </div>
                 <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-center bg-card">
                   <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-                    <span className="font-semibold text-secondary uppercase tracking-wider">
-                      {featuredPost.category}
-                    </span>
-                    <span>•</span>
+                    {featuredPost.category && (
+                      <>
+                        <span className="font-semibold text-secondary uppercase tracking-wider">
+                          {featuredPost.category}
+                        </span>
+                        <span>•</span>
+                      </>
+                    )}
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
                       {featuredPost.readTime}
@@ -289,9 +263,7 @@ export default function BlogIndexClient({
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <h3 className="text-base sm:text-lg font-bold text-foreground">
-                {selectedCategory === "All"
-                  ? "All Articles"
-                  : `${selectedCategory} Articles`}
+                All Articles
               </h3>
               <span className="text-xs font-medium text-muted-foreground">
                 {isSearching
@@ -311,21 +283,21 @@ export default function BlogIndexClient({
                   No articles found
                 </h4>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
-                  We couldn&apos;t find any articles matching &quot;{searchQuery}
-                  &quot; in category &quot;{selectedCategory}&quot;.
+                  {searchQuery
+                    ? `We couldn't find any articles matching "${searchQuery}".`
+                    : "No articles have been published yet."}
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("All");
-                  }}
-                  className="mt-5"
-                >
-                  Reset Filters
-                </Button>
+                {searchQuery && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSearchQuery("")}
+                    className="mt-5"
+                  >
+                    Reset Search
+                  </Button>
+                )}
               </motion.div>
             ) : (
               <>
@@ -352,11 +324,13 @@ export default function BlogIndexClient({
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute top-3 left-3">
-                            <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-sm">
-                              {post.category}
-                            </span>
-                          </div>
+                          {post.category && (
+                            <div className="absolute top-3 left-3">
+                              <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-sm">
+                                {post.category}
+                              </span>
+                            </div>
+                          )}
                         </div>
 
                         <div className="p-4 sm:p-5">

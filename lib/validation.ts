@@ -38,7 +38,6 @@ export const projectSchema = yup.object({
 
 export const courseSchema = yup.object({
   title: yup.string().trim().required("Course title is required"),
-  category: yup.string().trim().required("Category is required"),
   description: yup.string().trim().required("Description is required"),
   duration: yup.string().trim().required("Duration is required"),
   level: yup.string().trim().required("Please select a difficulty level"),
@@ -47,7 +46,6 @@ export const courseSchema = yup.object({
 
 export const blogSchema = yup.object({
   title: yup.string().trim().required("Title is required"),
-  category: yup.string().trim().required("Category is required"),
   excerpt: yup.string().trim().required("Excerpt is required"),
   author_name: yup.string().trim().required("Author name is required"),
   author_role: yup.string().trim().required("Author role is required"),

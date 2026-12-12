@@ -78,9 +78,11 @@ export default function LatestBlogPosts({
               </div>
               <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
                 <div>
-                  <span className="inline-block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
-                    {post.category}
-                  </span>
+                  {post.category && (
+                    <span className="inline-block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                      {post.category}
+                    </span>
+                  )}
                   <h3 className="text-sm font-bold text-foreground leading-snug line-clamp-2">
                     {post.title}
                   </h3>
@@ -118,11 +120,13 @@ export default function LatestBlogPosts({
                     sizes="(max-width: 1200px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-3 left-3">
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground shadow-sm border border-border/60">
-                      {post.category}
-                    </span>
-                  </div>
+                  {post.category && (
+                    <div className="absolute top-3 left-3">
+                      <span className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground shadow-sm border border-border/60">
+                        {post.category}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-6">

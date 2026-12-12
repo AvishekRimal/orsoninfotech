@@ -31,7 +31,6 @@ export function CoursesManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
-    category: "",
     category_icon: "",
     description: "",
     image_id: null as number | null,
@@ -51,7 +50,6 @@ export function CoursesManager({
     setErrors({});
     setForm({
       title: "",
-      category: "",
       category_icon: "",
       description: "",
       image_id: null,
@@ -72,7 +70,6 @@ export function CoursesManager({
     setErrors({});
     setForm({
       title: c.title,
-      category: c.category,
       category_icon: c.category_icon || c.categoryIcon || "",
       description: c.description,
       image_id: c.image_id,
@@ -170,11 +167,7 @@ export function CoursesManager({
 
   const filtered = useMemo(() => {
     const query = search.toLowerCase();
-    return courses.filter(
-      (c) =>
-        c.title.toLowerCase().includes(query) ||
-        c.category.toLowerCase().includes(query)
-    );
+    return courses.filter((c) => c.title.toLowerCase().includes(query));
   }, [courses, search]);
 
   return (
@@ -200,23 +193,6 @@ export function CoursesManager({
                 }}
               />
               <FieldError message={errors.title} />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Category
-              </label>
-              <Input
-                placeholder="e.g., AI & ML"
-                value={form.category}
-                onChange={(e) => {
-                  setForm({ ...form, category: e.target.value });
-                  if (errors.category) {
-                    setErrors((prev) => ({ ...prev, category: "" }));
-                  }
-                }}
-              />
-              <FieldError message={errors.category} />
             </div>
 
             <div>
@@ -378,7 +354,7 @@ export function CoursesManager({
 
       <div className="lg:col-span-7 space-y-3">
         <Input
-          placeholder="Filter courses by title or category..."
+          placeholder="Filter courses by title..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -405,7 +381,7 @@ export function CoursesManager({
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground truncate">
-                      {course.category} • {course.duration} • {course.level}
+                      {course.duration} • {course.level}
                     </p>
                   </div>
                 </div>

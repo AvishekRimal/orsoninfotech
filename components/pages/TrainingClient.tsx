@@ -317,9 +317,13 @@ export default function TrainingClient({
                       >
                         <div>
                           <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs font-semibold text-secondary">
-                              {course.category}
-                            </span>
+                            {course.category ? (
+                              <span className="text-xs font-semibold text-secondary">
+                                {course.category}
+                              </span>
+                            ) : (
+                              <span />
+                            )}
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/15 text-secondary">
                               Top Match
                             </span>
@@ -473,16 +477,20 @@ export default function TrainingClient({
                               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                               className="object-cover group-hover:scale-105 transition-transform duration-500"
                             />
-                            <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                              <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-sm">
-                                {course.category}
-                              </span>
-                              {course.recommended && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-secondary text-white shadow-sm">
-                                  Top Pick
-                                </span>
-                              )}
-                            </div>
+                            {(course.category || course.recommended) && (
+                              <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                {course.category && (
+                                  <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-sm">
+                                    {course.category}
+                                  </span>
+                                )}
+                                {course.recommended && (
+                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-secondary text-white shadow-sm">
+                                    Top Pick
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           <div className="p-4 sm:p-5">
