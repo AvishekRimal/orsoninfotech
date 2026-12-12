@@ -1,5 +1,5 @@
 import TrainingClient from "@/components/pages/TrainingClient";
-import { fetchAllCourses } from "@/lib/api";
+import { fetchAllCourses } from "@/lib/server/queries";
 
 export const dynamic = "force-dynamic";
 

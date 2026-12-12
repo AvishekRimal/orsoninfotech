@@ -5,7 +5,7 @@ import FeaturedProjects from "@/components/sections/FeaturedProjects";
 import FeaturedTraining from "@/components/sections/FeaturedTraining";
 import LatestBlogPosts from "@/components/sections/LatestBlogPosts";
 import CTA from "@/components/sections/CTA";
-import { fetchHomeData } from "@/lib/api";
+import { fetchHomeData } from "@/lib/server/queries";
 
 export const dynamic = "force-dynamic";
 

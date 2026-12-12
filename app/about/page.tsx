@@ -1,5 +1,5 @@
 import AboutClient from "@/components/pages/AboutClient";
-import { fetchTeamMembers } from "@/lib/api";
+import { fetchTeamMembers } from "@/lib/server/queries";
 
 export const dynamic = "force-dynamic";
 

@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:5000";
-
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
@@ -12,14 +10,6 @@ const nextConfig: NextConfig = {
         pathname: "**",
       },
     ],
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*`,
-      },
-    ];
   },
 };
 

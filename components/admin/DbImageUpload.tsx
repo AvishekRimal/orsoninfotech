@@ -86,7 +86,7 @@ export function DbImageUpload({
             {imageId ? `Media #${imageId}` : "No image uploaded yet"}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            PNG, JPG, WebP, GIF, or SVG (max 10MB)
+            PNG, JPG, WebP, GIF, or SVG (max 4MB)
           </p>
           <div className="flex items-center gap-2 mt-2">
             <input

@@ -1,5 +1,5 @@
 import ProjectsClient from "@/components/pages/ProjectsClient";
-import { fetchAllProjects } from "@/lib/api";
+import { fetchAllProjects } from "@/lib/server/queries";
 
 export const dynamic = "force-dynamic";
 

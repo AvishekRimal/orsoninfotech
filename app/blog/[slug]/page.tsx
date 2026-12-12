@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import CTA from "@/components/sections/CTA";
 import { Button } from "@/components/ui/button";
-import { fetchBlogBySlug } from "@/lib/api";
+import { fetchBlogBySlug } from "@/lib/server/queries";
 import {
   Calendar,
   Clock,

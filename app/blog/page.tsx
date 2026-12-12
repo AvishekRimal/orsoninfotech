@@ -1,5 +1,5 @@
 import BlogIndexClient from "@/components/pages/BlogIndexClient";
-import { fetchAllBlogs } from "@/lib/api";
+import { fetchAllBlogs } from "@/lib/server/queries";
 
 export const dynamic = "force-dynamic";
 
