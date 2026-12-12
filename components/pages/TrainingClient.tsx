@@ -29,19 +29,15 @@ const ITEMS_PER_PAGE = 9;
 
 export default function TrainingClient({
   courses,
-  categories,
 }: {
   courses: CourseItem[];
-  categories: string[];
 }) {
   const { toast } = useToast();
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedLevel, setSelectedLevel] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   const [catalogCourses, setCatalogCourses] = useState<CourseItem[]>(courses);
-  const [catalogCategories, setCatalogCategories] = useState<string[]>(categories);
   const [isSearching, setIsSearching] = useState(false);
   const hasMountedRef = useRef(false);
 
@@ -66,9 +62,6 @@ export default function TrainingClient({
       setIsSearching(true);
       try {
         const params = new URLSearchParams();
-        if (selectedCategory !== "All") {
-          params.set("category", selectedCategory);
-        }
         if (selectedLevel !== "All") {
           params.set("level", selectedLevel);
         }
@@ -79,15 +72,11 @@ export default function TrainingClient({
         const qs = params.toString();
         const data = await apiFetch<{
           courses: CourseItem[];
-          categories: string[];
         }>(`/api/courses${qs ? `?${qs}` : ""}`, {
           signal: controller.signal,
         });
 
         setCatalogCourses(data.courses);
-        if (data.categories?.length) {
-          setCatalogCategories(data.categories);
-        }
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") {
           console.error("Course search API error:", err);
@@ -103,12 +92,7 @@ export default function TrainingClient({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, selectedCategory, selectedLevel]);
-
-  const handleCategoryChange = (category: string) => {
-    setSelectedCategory(category);
-    setCurrentPage(1);
-  };
+  }, [searchQuery, selectedLevel]);
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -251,7 +235,6 @@ export default function TrainingClient({
 
         {/* Recommended Courses Banner */}
         {!searchQuery &&
-          selectedCategory === "All" &&
           selectedLevel === "All" &&
           recommendedList.length > 0 && (
             <section className="pb-8 sm:pb-10">
@@ -292,7 +275,7 @@ export default function TrainingClient({
                         <div>
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-semibold text-secondary">
-                              {course.categoryIcon} {course.category}
+                              {course.category}
                             </span>
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/15 text-secondary">
                               Top Match
@@ -358,22 +341,7 @@ export default function TrainingClient({
         {/* Filters */}
         <section className="pb-6">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-            <div className="flex md:flex-wrap md:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-2 max-w-5xl md:mx-auto">
-              {catalogCategories.map((category) => (
-                <Button
-                  key={category}
-                  type="button"
-                  size="sm"
-                  variant={selectedCategory === category ? "gradient" : "outline"}
-                  onClick={() => handleCategoryChange(category)}
-                  className="shrink-0 h-8 text-xs"
-                >
-                  {category}
-                </Button>
-              ))}
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="text-muted-foreground font-medium">
                 Difficulty Level:
               </span>
@@ -401,9 +369,7 @@ export default function TrainingClient({
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <h3 className="text-base sm:text-lg font-bold text-foreground">
-                {selectedCategory === "All"
-                  ? "All Training Courses"
-                  : `${selectedCategory} Courses`}
+                All Training Courses
               </h3>
               <span className="text-xs font-medium text-muted-foreground">
                 {isSearching
@@ -427,7 +393,6 @@ export default function TrainingClient({
                   size="sm"
                   onClick={() => {
                     handleSearchChange("");
-                    handleCategoryChange("All");
                     setSelectedLevel("All");
                   }}
                   className="mt-5"
@@ -465,7 +430,7 @@ export default function TrainingClient({
                             />
                             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                               <span className="px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-sm">
-                                {course.categoryIcon} {course.category}
+                                {course.category}
                               </span>
                               {course.recommended && (
                                 <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-secondary text-white shadow-sm">

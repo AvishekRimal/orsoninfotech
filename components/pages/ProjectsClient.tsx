@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Sparkles, ArrowRight, Eye, X, Layers } from "lucide-react";
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import { ExternalLink, Sparkles, Eye } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import CTA from "@/components/sections/CTA";
 import { Button } from "@/components/ui/button";
+import { ProjectDetailsModal } from "@/components/shared/ProjectDetailsModal";
 import { getLinkProps } from "@/lib/utils";
 import type { ProjectItem } from "@/lib/types";
 
@@ -27,19 +27,6 @@ export default function ProjectsClient({
     if (selectedCategory === "All") return projects;
     return projects.filter((p) => p.category === selectedCategory);
   }, [projects, selectedCategory]);
-
-  useEffect(() => {
-    if (!activeProject) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveProject(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeProject]);
-
-  const activeLaunchProps = activeProject
-    ? getLinkProps(activeProject.project_url)
-    : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -190,6 +177,8 @@ export default function ProjectsClient({
                         >
                           <a
                             {...cardLaunchProps}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             aria-label={`Open ${project.title}`}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -206,107 +195,10 @@ export default function ProjectsClient({
         </section>
 
         {/* Project Details Popup Modal */}
-        <AnimatePresence>
-          {activeProject && (
-            <div
-              onClick={() => setActiveProject(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md"
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                transition={{ duration: 0.18 }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-xl bg-card rounded-2xl border border-border overflow-hidden shadow-elevated max-h-[90vh] flex flex-col"
-              >
-                <div className="relative h-48 sm:h-56 bg-muted shrink-0">
-                  <Image
-                    src={activeProject.image}
-                    alt={activeProject.title}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 100vw, 600px"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setActiveProject(null)}
-                    aria-label="Close project details"
-                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-card/90 backdrop-blur-md"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                  <div className="absolute bottom-3 left-4 flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60">
-                      {activeProject.category}
-                    </span>
-                    {activeProject.is_featured && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary text-white">
-                        Featured
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold text-foreground">
-                      {activeProject.title}
-                    </h2>
-                    <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                      {activeProject.description}
-                    </p>
-                  </div>
-
-                  {activeProject.technologies.length > 0 && (
-                    <div>
-                      <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-secondary" />
-                        Tech Stack
-                      </h4>
-                      <div className="flex flex-wrap gap-1.5">
-                        {activeProject.technologies.map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2.5 py-1 bg-muted rounded-lg text-xs font-medium text-foreground"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="pt-3 border-t border-border flex flex-col sm:flex-row gap-2.5">
-                    {activeLaunchProps && (
-                      <Button variant="gradient" size="sm" className="flex-1" asChild>
-                        <a {...activeLaunchProps}>
-                          Launch Project
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </Button>
-                    )}
-                    <Button
-                      variant={activeLaunchProps ? "outline" : "gradient"}
-                      size="sm"
-                      className="flex-1"
-                      asChild
-                    >
-                      <Link href="/contact" onClick={() => setActiveProject(null)}>
-                        Request Similar Solution
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        <ProjectDetailsModal
+          project={activeProject}
+          onClose={() => setActiveProject(null)}
+        />
 
         <CTA />
       </div>

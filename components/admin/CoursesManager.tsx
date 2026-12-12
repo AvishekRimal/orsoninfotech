@@ -174,30 +174,18 @@ export function CoursesManager({
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div className="col-span-2">
-                <label className="block text-xs font-semibold mb-1">
-                  Category
-                </label>
-                <Input
-                  required
-                  placeholder="e.g., AI & ML"
-                  value={form.category}
-                  onChange={(e) =>
-                    setForm({ ...form, category: e.target.value })
-                  }
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">Icon</label>
-                <Input
-                  placeholder="💻"
-                  value={form.category_icon}
-                  onChange={(e) =>
-                    setForm({ ...form, category_icon: e.target.value })
-                  }
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Category
+              </label>
+              <Input
+                required
+                placeholder="e.g., AI & ML"
+                value={form.category}
+                onChange={(e) =>
+                  setForm({ ...form, category: e.target.value })
+                }
+              />
             </div>
 
             <div>
@@ -294,7 +282,7 @@ export function CoursesManager({
             </div>
 
             <DbImageUpload
-              label="Course Cover Image (MariaDB File Upload)"
+              label="Course Cover Image"
               imageId={form.image_id}
               onChange={(image_id) => setForm({ ...form, image_id })}
             />

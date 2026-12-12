@@ -84,6 +84,46 @@ router.patch(
   }
 );
 
+// Admin: delete all course inquiries
+router.delete(
+  "/course-inquiries",
+  requireAdmin,
+  async (_req: Request, res: Response) => {
+    try {
+      const db = getPool();
+      await db.query("DELETE FROM course_inquiries");
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Error deleting all inquiries:", err);
+      res.status(500).json({ error: "Failed to delete inquiries" });
+    }
+  }
+);
+
+// Admin: delete a single course inquiry
+router.delete(
+  "/course-inquiries/:id",
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      const db = getPool();
+      const result = await db.query<DbUpsertResult>(
+        "DELETE FROM course_inquiries WHERE id = ?",
+        [id]
+      );
+      if (result.affectedRows === 0) {
+        res.status(404).json({ error: "Inquiry not found" });
+        return;
+      }
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Error deleting inquiry:", err);
+      res.status(500).json({ error: "Failed to delete inquiry" });
+    }
+  }
+);
+
 // Public: submit contact message
 router.post("/contact", async (req: Request, res: Response) => {
   try {
@@ -145,6 +185,42 @@ router.patch(
     } catch (err) {
       console.error("Error updating message:", err);
       res.status(500).json({ error: "Failed to update message" });
+    }
+  }
+);
+
+// Admin: delete all contact messages
+router.delete("/contact", requireAdmin, async (_req: Request, res: Response) => {
+  try {
+    const db = getPool();
+    await db.query("DELETE FROM contact_messages");
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Error deleting all messages:", err);
+    res.status(500).json({ error: "Failed to delete messages" });
+  }
+});
+
+// Admin: delete a single contact message
+router.delete(
+  "/contact/:id",
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const id = Number(req.params.id);
+      const db = getPool();
+      const result = await db.query<DbUpsertResult>(
+        "DELETE FROM contact_messages WHERE id = ?",
+        [id]
+      );
+      if (result.affectedRows === 0) {
+        res.status(404).json({ error: "Contact message not found" });
+        return;
+      }
+      res.json({ success: true });
+    } catch (err) {
+      console.error("Error deleting message:", err);
+      res.status(500).json({ error: "Failed to delete message" });
     }
   }
 );

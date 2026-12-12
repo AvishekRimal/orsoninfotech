@@ -199,7 +199,7 @@ export function ProjectsManager({
             </div>
 
             <DbImageUpload
-              label="Project Cover Image (MariaDB File Upload)"
+              label="Project Cover Image"
               imageId={form.image_id}
               onChange={(image_id) => setForm({ ...form, image_id })}
             />

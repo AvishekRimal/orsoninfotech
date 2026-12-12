@@ -73,7 +73,7 @@ export default function AdminLoginPage() {
             Orson Admin CMS
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Sign in to manage dynamic stats, services, projects, training courses, blogs & DB media.
+            Sign in to manage dynamic stats, services, projects, training courses, blogs & media.
           </p>
         </CardHeader>
 

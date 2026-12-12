@@ -12,7 +12,7 @@ interface DbImageUploadProps {
 }
 
 export function DbImageUpload({
-  label = "Image (Stored in MariaDB)",
+  label = "Image",
   imageId,
   onChange,
 }: DbImageUploadProps) {
@@ -43,8 +43,8 @@ export function DbImageUpload({
 
       onChange(data.id);
       toast({
-        title: "Uploaded to MariaDB",
-        description: `${file.name} stored in database (ID #${data.id}).`,
+        title: "Image Uploaded",
+        description: `${file.name} uploaded successfully (ID #${data.id}).`,
       });
     } catch (err) {
       toast({
@@ -81,7 +81,7 @@ export function DbImageUpload({
 
         <div className="flex-1 min-w-0">
           <p className="text-xs font-medium text-foreground truncate">
-            {imageId ? `DB Media #${imageId}` : "No image uploaded yet"}
+            {imageId ? `Media #${imageId}` : "No image uploaded yet"}
           </p>
           <p className="text-[11px] text-muted-foreground">
             PNG, JPG, WebP, GIF, or SVG (max 10MB)
@@ -109,7 +109,7 @@ export function DbImageUpload({
               ) : (
                 <>
                   <Upload className="w-3.5 h-3.5" />
-                  Upload to DB
+                  Upload Image
                 </>
               )}
             </Button>

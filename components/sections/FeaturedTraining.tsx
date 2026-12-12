@@ -69,7 +69,6 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
                   />
                   <div className="absolute top-3 left-3">
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60">
-                      <span>{course.categoryIcon}</span>
                       <span>{course.category}</span>
                     </span>
                   </div>
@@ -159,7 +158,6 @@ export default function FeaturedTraining({ courses }: { courses: CourseItem[] })
 
                   <div className="absolute top-3 left-3">
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-card/90 backdrop-blur-md text-foreground border border-border/60 shadow-xs">
-                      <span>{course.categoryIcon}</span>
                       <span>{course.category}</span>
                     </span>
                   </div>

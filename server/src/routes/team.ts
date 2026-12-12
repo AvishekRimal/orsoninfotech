@@ -72,6 +72,10 @@ router.put("/:id", requireAdmin, async (req: Request, res: Response) => {
       display_order = 0,
       is_active = true,
     } = req.body;
+    if (!name || !role) {
+      res.status(400).json({ error: "Name and role are required" });
+      return;
+    }
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       "UPDATE team_members SET name = ?, role = ?, image_id = ?, display_order = ?, is_active = ? WHERE id = ?",

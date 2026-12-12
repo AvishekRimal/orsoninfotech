@@ -324,13 +324,13 @@ export function BlogsManager({
             </div>
 
             <DbImageUpload
-              label="Article Cover Image (MariaDB File Upload)"
+              label="Article Cover Image"
               imageId={form.image_id}
               onChange={(image_id) => setForm({ ...form, image_id })}
             />
 
             <DbImageUpload
-              label="Author Avatar (MariaDB File Upload)"
+              label="Author Avatar"
               imageId={form.author_avatar_id}
               onChange={(author_avatar_id) =>
                 setForm({ ...form, author_avatar_id })

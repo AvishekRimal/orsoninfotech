@@ -147,7 +147,7 @@ export function StatsManager({
       <Card className="border border-border">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold">
-            Home Hero Right-Side Banner Image (Dynamic MariaDB Media)
+            Home Hero Right-Side Banner Image
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
@@ -175,7 +175,7 @@ export function StatsManager({
               label={
                 savingHeroImage
                   ? "Saving hero banner..."
-                  : "Upload Hero Banner Image (Stored in MariaDB)"
+                  : "Upload Hero Banner Image"
               }
               imageId={heroImageId}
               onChange={handleHeroImageChange}
@@ -184,8 +184,8 @@ export function StatsManager({
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <Card className="lg:col-span-5 border border-border">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <Card className="lg:col-span-5 border border-border self-start">
         <CardHeader>
           <CardTitle className="text-lg font-bold">
             {editingId ? "Edit Hero Stat" : "Add Hero Stat"}
@@ -294,7 +294,7 @@ export function StatsManager({
         </CardContent>
       </Card>
 
-      <div className="lg:col-span-7 space-y-3">
+      <div className="lg:col-span-7 space-y-3 max-h-[460px] overflow-y-auto pr-1">
         {stats.map((stat) => (
           <Card key={stat.id} className="border border-border">
             <CardContent className="p-4 flex items-center justify-between gap-4">
