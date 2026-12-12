@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Briefcase, GraduationCap, BookOpen, MessageSquare } from "lucide-react";
+import { Home, Info, Briefcase, GraduationCap, BookOpen, MessageSquare } from "lucide-react";
 
 const dockItems = [
   { label: "Home", href: "/", icon: Home },
+  { label: "About", href: "/about", icon: Info },
   { label: "Projects", href: "/projects", icon: Briefcase },
   { label: "Training", href: "/training", icon: GraduationCap },
   { label: "Blog", href: "/blog", icon: BookOpen },
@@ -35,7 +36,7 @@ export default function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-all duration-200 ${
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl transition-all duration-200 ${
                 isActive
                   ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-soft"
                   : "text-muted-foreground hover:text-foreground"
