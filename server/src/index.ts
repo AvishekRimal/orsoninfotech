@@ -3,7 +3,6 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env";
 import { initializeSchema } from "./db/schema";
-import { seedDatabaseIfEmpty } from "./db/seed";
 import authRoutes from "./routes/auth";
 import mediaRoutes from "./routes/media";
 import statsRoutes from "./routes/stats";
@@ -59,7 +58,6 @@ app.use(
 async function bootstrap() {
   try {
     await initializeSchema();
-    await seedDatabaseIfEmpty();
     app.listen(env.port, () => {
       console.log(
         `[Express API] Running on http://127.0.0.1:${env.port} (MariaDB: ${env.db.host}:${env.db.port}/${env.db.database})`

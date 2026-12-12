@@ -9,13 +9,6 @@ import { Button } from "@/components/ui/button";
 import { DynamicIcon } from "@/components/shared/DynamicIcon";
 import type { HeroStat } from "@/lib/types";
 
-const FALLBACK_STATS: HeroStat[] = [
-  { id: 1, icon_name: "Rocket", value: 150, suffix: "+", label: "Projects Delivered", display_order: 1, is_active: true },
-  { id: 2, icon_name: "Users", value: 50, suffix: "+", label: "Happy Clients", display_order: 2, is_active: true },
-  { id: 3, icon_name: "Trophy", value: 8, suffix: "+", label: "Years Experience", display_order: 3, is_active: true },
-  { id: 4, icon_name: "Star", value: 98, suffix: "%", label: "Client Satisfaction", display_order: 4, is_active: true },
-];
-
 export default function Hero({
   stats,
   heroImage = null,
@@ -23,7 +16,6 @@ export default function Hero({
   stats: HeroStat[];
   heroImage?: string | null;
 }) {
-  const displayStats = stats.length > 0 ? stats : FALLBACK_STATS;
   const activeBannerImage = heroImage?.trim() ? heroImage.trim() : null;
   const hasImage = Boolean(activeBannerImage);
 
@@ -182,36 +174,38 @@ export default function Hero({
       </div>
 
       {/* FLOATING KPI DOCK */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl relative z-10 mt-8 sm:mt-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.38 }}
-          className="relative rounded-3xl bg-card/85 backdrop-blur-xl border border-border/80 shadow-elevated p-3 sm:p-4"
-        >
-          <div className="absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent pointer-events-none" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {displayStats.map((stat) => (
-              <div
-                key={stat.id}
-                className="group relative rounded-2xl bg-background/75 backdrop-blur-md border border-border/60 hover:border-secondary/40 p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft"
-              >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-secondary/12 border border-secondary/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <DynamicIcon name={stat.icon_name} className="w-4 h-4 sm:w-5 sm:h-5 text-secondary" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground tracking-tight leading-none">
-                    <CountUpNumber end={stat.value} suffix={stat.suffix} />
+      {stats.length > 0 && (
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl relative z-10 mt-8 sm:mt-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.38 }}
+            className="relative rounded-3xl bg-card/85 backdrop-blur-xl border border-border/80 shadow-elevated p-3 sm:p-4"
+          >
+            <div className="absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent pointer-events-none" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {stats.map((stat) => (
+                <div
+                  key={stat.id}
+                  className="group relative rounded-2xl bg-background/75 backdrop-blur-md border border-border/60 hover:border-secondary/40 p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft"
+                >
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-secondary/12 border border-secondary/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <DynamicIcon name={stat.icon_name} className="w-4 h-4 sm:w-5 sm:h-5 text-secondary" />
                   </div>
-                  <p className="text-[11px] sm:text-xs font-medium text-muted-foreground mt-1 truncate">
-                    {stat.label}
-                  </p>
+                  <div className="min-w-0">
+                    <div className="text-xl sm:text-2xl md:text-3xl font-extrabold text-foreground tracking-tight leading-none">
+                      <CountUpNumber end={stat.value} suffix={stat.suffix} />
+                    </div>
+                    <p className="text-[11px] sm:text-xs font-medium text-muted-foreground mt-1 truncate">
+                      {stat.label}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
     </section>
   );
 }

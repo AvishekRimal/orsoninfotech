@@ -51,9 +51,9 @@ Full-stack company website, training catalog, blog platform, and Admin CMS for *
    - Frontend: `http://localhost:3000`
    - Backend API: `http://127.0.0.1:5000` (proxied automatically via `/api/*` in `next.config.ts`)
 
-   On startup, the Express API automatically initializes the MariaDB schema (`initializeSchema`) and seeds initial content if tables are empty (`seedDatabaseIfEmpty`).
+   On startup, the Express API automatically initializes the empty MariaDB schema (`initializeSchema`).
 
-3. **(Optional) Seed database manually:**
+3. **(Optional) Seed demo data manually:**
    ```bash
    npm run db:seed
    ```
