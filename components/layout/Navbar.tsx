@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Code2 } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
@@ -31,9 +31,9 @@ const Navbar = () => {
               alt="Orson Info Tech Logo"
               width={40}
               height={40}
-              className="object-contain"
+              className="object-contain rounded-full"
             />
-            <span className="text-xl font-bold text-foreground">ORSON INFO TECH</span>
+            <span className="text-xl font-bold text-foreground">ORSON INFOTECH</span>
           </Link>
 
           {/* Desktop Navigation */}

@@ -1,12 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code2 } from "lucide-react";
 import Image from "next/image";
 
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background">
+    <div className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-background">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-secondary/20 rounded-full blur-[100px]" />
       
       <div className="relative flex flex-col items-center">

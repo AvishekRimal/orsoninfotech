@@ -3,8 +3,6 @@
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import Image from "next/image"; // Next.js Image Optimization
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import CTA from "@/components/sections/CTA";
 
 const projects = [
@@ -111,7 +109,7 @@ export default function ProjectsPage() {
                       sizes="(max-width: 768px) 100vw, 50vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-card via-card/20 to-transparent" />
                     <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center cursor-pointer">
                         <ExternalLink className="w-5 h-5 text-primary-foreground" />

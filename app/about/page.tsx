@@ -3,8 +3,6 @@
 import { motion } from "framer-motion";
 import { Users, Target, Lightbulb, Award } from "lucide-react";
 import Image from "next/image"; // Use Next.js optimized images
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import CTA from "@/components/sections/CTA";
 
 // Note: Metadata cannot be in a "use client" file. 

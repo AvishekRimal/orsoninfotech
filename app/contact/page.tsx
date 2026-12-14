@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 
 const contactInfo = [
   {
@@ -213,7 +211,7 @@ export default function ContactPage() {
                       whileHover={{ x: 8 }}
                       className="flex items-start gap-4 p-6 bg-card rounded-xl border border-border hover:border-secondary/30 hover:shadow-card transition-all duration-300 group"
                     >
-                      <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                      <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <item.icon className="w-6 h-6 text-primary-foreground" />
                       </div>
                       <div>

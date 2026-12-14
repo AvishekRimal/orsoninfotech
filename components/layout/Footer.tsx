@@ -1,4 +1,4 @@
-import { Code2, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -20,7 +20,7 @@ const Footer = () => {
                 alt="Orson InfoTech Logo"
                 width={40}
                 height={40}
-                className="object-contain"
+                className="object-contain rounded-full"
               />
               <span className="text-xl font-bold">Orson InfoTech</span>
             </Link>
