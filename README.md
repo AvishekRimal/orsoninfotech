@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Orson InfoTech
 
-## Getting Started
+Full-stack company website, training catalog, blog platform, and Admin CMS for **Orson InfoTech**, built with **Next.js (App Router)** and **MariaDB**.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Frontend & API:** Next.js 16 (App Router + Route Handlers), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide Icons, Yup
+- **Database & Auth:** MariaDB (`mariadb`, relational tables + `media_files` BLOB storage), JWT (`jsonwebtoken`), `bcryptjs`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Prerequisites
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Node.js** 18+ (recommended 20+)
+- **MariaDB** 10.6+ (local or cloud such as SkySQL)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment Setup
 
-## Learn More
+1. Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Update `.env` with your database and JWT values:
+   ```env
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=root
+   DB_PASSWORD=your_mariadb_password
+   DB_NAME=orsoninfotech
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   JWT_SECRET=orson-infotech-change-this-secret-in-production
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> **Note:** Admin credentials are **not** stored in `.env`. On first visit to `/admin` or `/admin/login`, if no admin exists in the `admins` table, the app automatically opens the **Create Admin Account** setup form.
 
-## Deploy on Vercel
+## Installation & Running Locally
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **Initialize database schema & demo data (first run):**
+   ```bash
+   npm run db:seed
+   ```
+
+3. **Start the Next.js development server:**
+   ```bash
+   npm run dev
+   ```
+   - Website & API: `http://localhost:3000` (API routes served directly under `/api/*`)
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub/GitLab/Bitbucket and import it into Vercel.
+2. Add your environment variables in Vercel Project Settings (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`).
+3. Deploy using the default Next.js build command (`npm run build` / `next build`).
+
+## Admin CMS First-Time Setup
+
+1. Start the app and open `/admin` (or `/admin/login`).
+2. When the `admins` table is empty, the **Create Admin Account** screen appears automatically—enter your admin email, password, and confirm password to create your administrator account and sign in.
+3. Use the CMS tabs (**Hero Stats**, **Services**, **Projects**, **Training**, **Blogs**, **Team & Inbox**) to manage site content, uploaded media (up to 4MB per image), team members, course inquiries, and contact messages.
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Run Next.js dev server |
+| `npm run build` | Build Next.js application for production |
+| `npm run start` | Start Next.js production server |
+| `npm run db:seed` | Initialize database schema and seed demo data |
+| `npm run lint` | Run ESLint across the codebase |
+
+## Key Routes
+
+- `/` — Home (Hero stats, services, featured projects, featured training, latest blogs, CTA)
+- `/about` — Company values & team members
+- `/projects` — Portfolio with category filtering & 12-item Load More pagination
+- `/training` — Training catalog with search, difficulty level filter, 12-item Load More pagination & quick inquiry modal
+- `/blog` & `/blog/[slug]` — Engineering blog with search, category filter & 12-item Load More pagination
+- `/contact` — Contact form & company contact details
+- `/admin` & `/admin/login` — Admin CMS dashboard & authentication / first-time setup
+- `/api/*` — Next.js App Router API endpoints

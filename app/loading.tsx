@@ -63,13 +63,6 @@ export default function Loading() {
           Initializing Innovation...
         </motion.p>
       </div>
-
-      <motion.div 
-        initial={{ top: "0%" }}
-        animate={{ top: "100%" }}
-        transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-        className="absolute left-0 right-0 h-[1px] bg-secondary/10 z-0 pointer-events-none"
-      />
     </div>
   );
 }
