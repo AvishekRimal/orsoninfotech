@@ -113,7 +113,7 @@ export default function BlogIndexClient({
         {/* Hero */}
         <section className="pt-2 pb-8 sm:pb-10 relative overflow-hidden">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-secondary/10 via-background to-background pointer-events-none" />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto text-center">
               <motion.span
                 initial={{ opacity: 0, y: 12 }}
@@ -180,7 +180,7 @@ export default function BlogIndexClient({
         {/* Featured Post Banner */}
         {!searchQuery && featuredPost && (
           <section className="pb-8 sm:pb-10">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -260,7 +260,7 @@ export default function BlogIndexClient({
 
         {/* Blog Post Grid */}
         <section className="pb-12 sm:pb-16 lg:pb-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <h3 className="text-base sm:text-lg font-bold text-foreground">
                 All Articles

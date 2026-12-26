@@ -35,7 +35,7 @@ const Navbar = () => {
               alt="Orson Info Tech Logo"
               width={36}
               height={36}
-              className="object-contain w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform"
+              className="rounded-full object-contain w-8 h-8 sm:w-9 sm:h-9 group-hover:scale-105 transition-transform"
             />
             <span className="text-base sm:text-lg font-extrabold text-foreground tracking-tight">
               ORSON INFO TECH

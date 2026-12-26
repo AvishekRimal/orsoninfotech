@@ -1,4 +1,6 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
+import { normalizeCourseDetails } from "@/lib/course-details";
 import { requireAdmin } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import {
@@ -26,7 +28,7 @@ export async function PUT(
     const {
       title,
       slug,
-      category = "",
+      category,
       category_icon = "💻",
       description,
       image_id = null,
@@ -34,25 +36,28 @@ export async function PUT(
       recommended = false,
       duration = "2 Months",
       level = "All Levels",
-      link = "",
-      enroll_link = "",
       highlights = [],
+      details,
       display_order = 0,
       is_active = true,
     } = await req.json();
 
-    const finalSlug = toSlug(slug || title);
+    // The URL only changes when a new slug is sent explicitly, not when the title does.
+    const wanted = slug ? toSlug(slug) : "";
+    const finalSlug = wanted
+      ? await uniqueSlug("courses", wanted, id)
+      : null;
     const highlightsArr = parseStringList(highlights);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       `UPDATE courses
-       SET slug = ?, title = ?, category = ?, category_icon = ?, description = ?, image_id = ?, is_featured = ?, recommended = ?, duration = ?, level = ?, link = ?, enroll_link = ?, highlights = ?, display_order = ?, is_active = ?
+       SET slug = COALESCE(?, slug), title = ?, category = COALESCE(?, category), category_icon = ?, description = ?, image_id = ?, is_featured = ?, recommended = ?, duration = ?, level = ?, highlights = ?, details = COALESCE(?, details), display_order = ?, is_active = ?
        WHERE id = ?`,
       [
         finalSlug,
         String(title).trim(),
-        String(category || "").trim(),
+        category == null ? null : String(category).trim(),
         String(category_icon).trim() || "💻",
         String(description).trim(),
         image_id ? Number(image_id) : null,
@@ -60,9 +65,8 @@ export async function PUT(
         recommended ? 1 : 0,
         String(duration).trim(),
         level,
-        String(link || "").trim(),
-        String(enroll_link || "").trim(),
         JSON.stringify(highlightsArr),
+        details == null ? null : JSON.stringify(normalizeCourseDetails(details)),
         Number(display_order),
         is_active ? 1 : 0,
         id,

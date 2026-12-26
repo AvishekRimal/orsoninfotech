@@ -1,3 +1,5 @@
+import { normalizeSeo } from "@/lib/seo";
+import type { PageSlug } from "@/lib/pages";
 import { DbRow, getPool } from "./db/pool";
 import {
   formatBlog,
@@ -246,7 +248,7 @@ export async function queryBlogBySlug(
 ): Promise<{ post: BlogPostItem; relatedPosts: BlogPostItem[] } | null> {
   const db = getPool();
   const rows = await db.query<DbRow[]>(
-    "SELECT * FROM blog_posts WHERE slug = ? LIMIT 1",
+    "SELECT * FROM blog_posts WHERE slug = ? AND is_published = 1 LIMIT 1",
     [slug]
   );
   if (!rows[0]) return null;
@@ -274,20 +276,75 @@ export async function queryTeamMembers(
   return rows.map(formatTeamMember);
 }
 
-export async function queryHeroSetting(): Promise<{
-  hero_image_id: number | null;
-  hero_image_url: string | null;
-}> {
+export async function queryHeroSetting() {
   const db = getPool();
   const rows = await db.query<DbRow[]>(
-    "SELECT image_id, setting_value FROM site_settings WHERE setting_key = ? LIMIT 1",
-    ["hero_image"]
+    "SELECT setting_key, image_id FROM site_settings WHERE setting_key IN (?, ?)",
+    ["hero_image", "hero_image_dark"]
   );
-  const imageId = rows[0]?.image_id ? Number(rows[0].image_id) : null;
+  const idFor = (key: string): number | null => {
+    const id = rows.find((row) => row.setting_key === key)?.image_id;
+    return id ? Number(id) : null;
+  };
+  const urlFor = (id: number | null) => (id ? `/api/media/${id}` : null);
+
+  const imageId = idFor("hero_image");
+  const darkImageId = idFor("hero_image_dark");
   return {
     hero_image_id: imageId,
-    hero_image_url: imageId ? `/api/media/${imageId}` : null,
+    hero_image_url: urlFor(imageId),
+    hero_dark_image_id: darkImageId,
+    hero_dark_image_url: urlFor(darkImageId),
   };
+}
+
+export async function queryPageSeo(slug: PageSlug) {
+  const rows = await getPool().query<DbRow[]>(
+    "SELECT content FROM site_settings WHERE setting_key = ?",
+    [`${slug}_seo`]
+  );
+  return normalizeSeo(rows[0]?.content);
+}
+
+export async function queryProjectBySlug(slug: string) {
+  const db = getPool();
+  const rows = await db.query<DbRow[]>(
+    "SELECT * FROM projects WHERE slug = ? AND is_active = 1 LIMIT 1",
+    [slug]
+  );
+  if (!rows[0]) return null;
+  const project = formatProject(rows[0]);
+  const related = await db.query<DbRow[]>(
+    "SELECT * FROM projects WHERE is_active = 1 AND id <> ? ORDER BY category = ? DESC, display_order ASC LIMIT 3",
+    [project.id, project.category]
+  );
+  return { project, related: related.map(formatProject) };
+}
+
+export async function queryServiceBySlug(slug: string) {
+  const rows = await getPool().query<DbRow[]>(
+    "SELECT * FROM services WHERE slug = ? AND is_active = 1 LIMIT 1",
+    [slug]
+  );
+  if (!rows[0]) return null;
+  const others = (await queryServices()).filter((s) => s.slug !== slug);
+  return { service: formatService(rows[0]), others };
+}
+
+export async function queryCourseBySlug(slug: string) {
+  const db = getPool();
+  const rows = await db.query<DbRow[]>(
+    "SELECT * FROM courses WHERE slug = ? AND is_active = 1 LIMIT 1",
+    [slug]
+  );
+  if (!rows[0]) return null;
+  const course = formatCourse(rows[0]);
+
+  const relatedRows = await db.query<DbRow[]>(
+    "SELECT * FROM courses WHERE category = ? AND id <> ? AND is_active = 1 ORDER BY display_order ASC, id ASC LIMIT 3",
+    [course.category, course.id]
+  );
+  return { course, related: relatedRows.map(formatCourse) };
 }
 
 // SSR helpers with graceful fallback when DB is unreachable
@@ -308,7 +365,10 @@ export async function fetchHomeData() {
         posts: [] as BlogPostItem[],
         totalActive: 0,
       })),
-      queryHeroSetting().catch(() => ({ hero_image_url: null })),
+      queryHeroSetting().catch(() => ({
+        hero_image_url: null,
+        hero_dark_image_url: null,
+      })),
     ]);
 
   return {
@@ -321,6 +381,7 @@ export async function fetchHomeData() {
     latestPosts: blogsRes.posts,
     totalPosts: blogsRes.totalActive ?? blogsRes.posts.length,
     heroImageUrl: heroRes.hero_image_url || null,
+    heroDarkImageUrl: heroRes.hero_dark_image_url || null,
   };
 }
 
@@ -361,4 +422,8 @@ export async function fetchBlogBySlug(slug: string) {
 export async function fetchTeamMembers() {
   const team = await queryTeamMembers().catch((): TeamMemberItem[] => []);
   return { team };
+}
+
+export async function fetchCourseBySlug(slug: string) {
+  return queryCourseBySlug(slug).catch(() => null);
 }

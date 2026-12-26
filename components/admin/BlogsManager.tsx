@@ -11,6 +11,7 @@ import {
   AdminRowActions,
   AdminSubmitActions,
 } from "@/components/admin/AdminActionButtons";
+import { SlugField } from "@/components/admin/SlugField";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { blogSchema, validateWithSchema } from "@/lib/validation";
@@ -30,6 +31,8 @@ export function BlogsManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
+    slug: "",
+    category: "",
     excerpt: "",
     published_date: "",
     read_time: "",
@@ -51,6 +54,8 @@ export function BlogsManager({
     setErrors({});
     setForm({
       title: "",
+      slug: "",
+      category: "",
       excerpt: "",
       published_date: "",
       read_time: "",
@@ -74,6 +79,8 @@ export function BlogsManager({
     const firstSec = post.content?.sections?.[0];
     setForm({
       title: post.title,
+      slug: post.slug,
+      category: post.category,
       excerpt: post.excerpt,
       published_date: post.published_date || post.date,
       read_time: post.read_time || post.readTime,
@@ -116,6 +123,8 @@ export function BlogsManager({
 
       const payload = {
         title: form.title,
+        slug: form.slug,
+        category: form.category.trim(),
         excerpt: form.excerpt,
         published_date:
           form.published_date.trim() ||
@@ -215,6 +224,33 @@ export function BlogsManager({
                 }}
               />
               <FieldError message={errors.title} />
+            </div>
+
+            <SlugField
+              base="/blog/"
+              title={form.title}
+              value={form.slug}
+              saved={Boolean(editingId)}
+              onChange={(slug) => setForm({ ...form, slug })}
+            />
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Category
+              </label>
+              <Input
+                list="blog-categories"
+                placeholder="e.g., Cloud Solutions"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+              />
+              <datalist id="blog-categories">
+                {[...new Set(posts.map((item) => item.category).filter(Boolean))].map(
+                  (category) => (
+                    <option key={category} value={category} />
+                  )
+                )}
+              </datalist>
             </div>
 
             <div>

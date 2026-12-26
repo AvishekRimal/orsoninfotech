@@ -23,7 +23,7 @@ const itemVariants = {
 const Services = ({ services }: { services: ServiceItem[] }) => {
   return (
     <section className="py-10 sm:py-14 lg:py-16 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
           <motion.span
@@ -95,7 +95,7 @@ const Services = ({ services }: { services: ServiceItem[] }) => {
 
                 <div className="pt-3 mt-3 border-t border-border/60">
                   <Button variant="soft" size="sm" className="w-full h-8 text-xs" asChild>
-                    <Link href={service.link || "/projects"}>
+                    <Link href={`/services/${service.slug}`}>
                       Learn More
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -130,7 +130,7 @@ const Services = ({ services }: { services: ServiceItem[] }) => {
                 </div>
 
                 <h3 className="text-base sm:text-lg font-bold mb-1.5 text-foreground group-hover:text-secondary transition-colors">
-                  <Link href={service.link || "/projects"}>{service.title}</Link>
+                  <Link href={`/services/${service.slug}`}>{service.title}</Link>
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed line-clamp-3">
                   {service.description}
@@ -139,7 +139,7 @@ const Services = ({ services }: { services: ServiceItem[] }) => {
 
               <div className="pt-3.5 mt-2">
                 <Button variant="soft" size="sm" className="h-8 text-xs" asChild>
-                  <Link href={service.link || "/projects"}>
+                  <Link href={`/services/${service.slug}`}>
                     Learn More
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

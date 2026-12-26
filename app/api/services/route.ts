@@ -1,5 +1,6 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/server/auth";
+import { requireAdmin, resolveIncludeAll } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { queryServices } from "@/lib/server/queries";
 import { formatService, jsonError, toSlug } from "@/lib/server/utils";
@@ -8,7 +9,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const includeAll = req.nextUrl.searchParams.get("all") === "true";
+    const access = resolveIncludeAll(req);
+    if (access.errorResponse) return access.errorResponse;
+    const { includeAll } = access;
     const services = await queryServices(includeAll);
     return NextResponse.json({ services });
   } catch (err) {
@@ -37,7 +40,10 @@ export async function POST(req: NextRequest) {
       return jsonError("Title and description are required", 400);
     }
 
-    const finalSlug = toSlug(slug || title) || `service-${Date.now()}`;
+    const finalSlug = await uniqueSlug(
+      "services",
+      toSlug(slug || title) || `service-${Date.now()}`
+    );
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       "INSERT INTO services (title, slug, description, icon_name, link, image_id, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

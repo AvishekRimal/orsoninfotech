@@ -142,3 +142,12 @@
     scrollbar-width: none;
   }
 }
+
+/* Text written in the Admin's basic editor */
+.rich-text > * + * { margin-top: 0.75rem; }
+.rich-text h2 { font-size: 1.25rem; font-weight: 800; color: hsl(var(--foreground)); }
+.rich-text h3, .rich-text h4 { font-weight: 700; color: hsl(var(--foreground)); }
+.rich-text ul { list-style: disc; padding-left: 1.25rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.25rem; }
+.rich-text a { text-decoration: underline; font-weight: 600; }
+.rich-text blockquote { border-left: 3px solid currentColor; padding-left: 0.75rem; }

@@ -20,18 +20,24 @@ export function StatsManager({
   stats,
   heroImageId,
   heroImageUrl,
+  heroDarkImageId,
+  heroDarkImageUrl,
   onRefresh,
 }: {
   stats: HeroStat[];
   heroImageId: number | null;
   heroImageUrl: string | null;
+  heroDarkImageId: number | null;
+  heroDarkImageUrl: string | null;
   onRefresh: () => Promise<void> | void;
 }) {
   const { toast } = useToast();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deletingIds, setDeletingIds] = useState<Record<number, boolean>>({});
-  const [savingHeroImage, setSavingHeroImage] = useState(false);
+  const [savingHeroImage, setSavingHeroImage] = useState<
+    "image_id" | "dark_image_id" | null
+  >(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     label: "",
@@ -141,19 +147,19 @@ export function StatsManager({
     }
   };
 
-  const handleHeroImageChange = async (newImageId: number | null) => {
-    setSavingHeroImage(true);
+  const handleHeroImageChange = async (
+    field: "image_id" | "dark_image_id",
+    newImageId: number | null
+  ) => {
+    const name = field === "image_id" ? "Light banner" : "Dark banner";
+    setSavingHeroImage(field);
     try {
       await apiFetch("/api/settings/hero", {
         method: "PUT",
         credentials: "include",
-        body: JSON.stringify({ image_id: newImageId }),
+        body: JSON.stringify({ [field]: newImageId }),
       });
-      toast({
-        title: newImageId
-          ? "Hero banner image updated"
-          : "Hero banner image removed",
-      });
+      toast({ title: `${name} ${newImageId ? "updated" : "removed"}` });
       await onRefresh();
     } catch (err) {
       toast({
@@ -163,46 +169,80 @@ export function StatsManager({
         variant: "destructive",
       });
     } finally {
-      setSavingHeroImage(false);
+      setSavingHeroImage(null);
     }
   };
+
+  const bannerSlots = [
+    {
+      field: "image_id" as const,
+      label: "Upload Light Banner",
+      imageId: heroImageId,
+      preview: heroImageUrl,
+      empty: "Default light artwork",
+      previewClass: "bg-muted",
+    },
+    {
+      field: "dark_image_id" as const,
+      label: "Upload Dark Banner (optional)",
+      imageId: heroDarkImageId,
+      preview: heroDarkImageUrl,
+      empty: heroImageUrl
+        ? "Uses the light banner, dimmed"
+        : "Default dark artwork",
+      previewClass: "bg-slate-950",
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <Card className="border border-border">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold">
-            Home Hero Right-Side Banner Image
+            Home Hero Background Image
           </CardTitle>
+          <p className="text-xs text-muted-foreground">
+            Best at 3:2 with an empty left side. Use a light image for the light
+            theme and a dark one for the dark theme.
+          </p>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <div className="md:col-span-4">
-            <div className="relative h-28 rounded-xl overflow-hidden border border-border bg-muted flex items-center justify-center">
-              {heroImageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={heroImageUrl}
-                  alt="Active Hero Visual"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-1 text-center px-3">
-                  <ImageIcon className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-[11px] font-medium text-muted-foreground">
-                    No banner image uploaded
-                  </span>
+        <CardContent className="space-y-4">
+          {bannerSlots.map((slot) => (
+            <div
+              key={slot.field}
+              className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center"
+            >
+              <div className="md:col-span-4">
+                <div
+                  className={`relative h-28 rounded-xl overflow-hidden border border-border flex items-center justify-center ${slot.previewClass}`}
+                >
+                  {slot.preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={slot.preview}
+                      alt={slot.label.replace("Upload ", "")}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center gap-1 text-center px-3">
+                      <ImageIcon className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {slot.empty}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+              <div className="md:col-span-8">
+                <DbImageUpload
+                  label={slot.label}
+                  imageId={slot.imageId}
+                  busy={savingHeroImage === slot.field}
+                  onChange={(id) => handleHeroImageChange(slot.field, id)}
+                />
+              </div>
             </div>
-          </div>
-          <div className="md:col-span-8">
-            <DbImageUpload
-              label="Upload Hero Banner Image"
-              imageId={heroImageId}
-              busy={savingHeroImage}
-              onChange={handleHeroImageChange}
-            />
-          </div>
+          ))}
         </CardContent>
       </Card>
 

@@ -5,6 +5,25 @@ import { jsonError, parsePositiveIntId } from "@/lib/server/utils";
 
 export const dynamic = "force-dynamic";
 
+// Uploads can be SVG, which may carry scripts. Images shown through <img> never
+// run them; these headers also stop them when the file URL is opened directly.
+const MEDIA_SECURITY_HEADERS = {
+  "Content-Security-Policy":
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox",
+  "X-Content-Type-Options": "nosniff",
+};
+
+// HTTP headers cannot carry most non-Latin characters, so send an ASCII
+// fallback name plus the exact name percent-encoded as UTF-8 (RFC 6266).
+function inlineDisposition(name: string) {
+  const fallback = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const encoded = encodeURIComponent(name.toWellFormed()).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `inline; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
 interface MediaRow extends DbRow {
   id: number;
   original_name: string;
@@ -37,10 +56,11 @@ export async function GET(
     return new NextResponse(bytes, {
       status: 200,
       headers: {
+        ...MEDIA_SECURITY_HEADERS,
         "Content-Type": file.mime_type,
         "Content-Length": String(file.size_bytes),
         "Cache-Control": "public, max-age=3600",
-        "Content-Disposition": `inline; filename="${file.original_name.replace(/"/g, "")}"`,
+        "Content-Disposition": inlineDisposition(file.original_name),
       },
     });
   } catch (err) {

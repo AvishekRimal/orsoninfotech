@@ -128,7 +128,7 @@ export default function AdminLoginPage() {
               alt="Orson InfoTech"
               width={28}
               height={28}
-              className="object-contain"
+              className="rounded-full object-contain"
             />
           </div>
           <CardTitle className="text-2xl font-extrabold text-foreground">

@@ -90,9 +90,8 @@ export async function initializeSchema(): Promise<void> {
       recommended TINYINT(1) NOT NULL DEFAULT 0,
       duration VARCHAR(80) NOT NULL,
       level ENUM('Beginner', 'Intermediate', 'Advanced', 'All Levels') NOT NULL DEFAULT 'All Levels',
-      link VARCHAR(255) NOT NULL DEFAULT 'https://broadwayinfosys.com/courses',
-      enroll_link VARCHAR(255) NOT NULL DEFAULT 'https://broadwayinfosys.com/enroll-now',
       highlights JSON NOT NULL,
+      details JSON NULL,
       display_order INT NOT NULL DEFAULT 0,
       is_active TINYINT(1) NOT NULL DEFAULT 1,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -147,6 +146,7 @@ export async function initializeSchema(): Promise<void> {
       email VARCHAR(180) NOT NULL,
       phone VARCHAR(60) NOT NULL,
       notes TEXT DEFAULT NULL,
+      request_type ENUM('inquiry', 'enrollment') NOT NULL DEFAULT 'inquiry',
       status ENUM('new', 'contacted', 'enrolled', 'closed') NOT NULL DEFAULT 'new',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT fk_inquiry_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL
@@ -174,4 +174,28 @@ export async function initializeSchema(): Promise<void> {
       CONSTRAINT fk_settings_media FOREIGN KEY (image_id) REFERENCES media_files(id) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  // Columns added after the first release, for databases created before them.
+  await addColumnIfMissing("courses", "details", "JSON NULL");
+  await addColumnIfMissing("site_settings", "content", "MEDIUMTEXT NULL");
+  await addColumnIfMissing(
+    "course_inquiries",
+    "request_type",
+    "ENUM('inquiry', 'enrollment') NOT NULL DEFAULT 'inquiry'"
+  );
+}
+
+async function addColumnIfMissing(
+  table: string,
+  column: string,
+  definition: string
+) {
+  const db = getPool();
+  const rows = await db.query<unknown[]>(
+    "SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?",
+    [table, column]
+  );
+  if (!rows.length) {
+    await db.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
 }

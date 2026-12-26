@@ -1,3 +1,4 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
@@ -36,13 +37,17 @@ export async function PUT(
       is_active = true,
     } = await req.json();
 
-    const finalSlug = toSlug(slug || title);
+    // The address only changes when a new slug is sent, not when the title does.
+    const wanted = slug ? toSlug(slug) : "";
+    const finalSlug = wanted
+      ? await uniqueSlug("projects", wanted, id)
+      : null;
     const techArray = parseStringList(technologies);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       `UPDATE projects
-       SET title = ?, slug = ?, category = ?, description = ?, technologies = ?, image_id = ?, project_url = ?, is_featured = ?, display_order = ?, is_active = ?
+       SET title = ?, slug = COALESCE(?, slug), category = ?, description = ?, technologies = ?, image_id = ?, project_url = ?, is_featured = ?, display_order = ?, is_active = ?
        WHERE id = ?`,
       [
         String(title).trim(),

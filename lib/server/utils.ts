@@ -1,3 +1,4 @@
+import { normalizeCourseDetails } from "@/lib/course-details";
 import { NextResponse } from "next/server";
 import type { DbRow } from "./db/pool";
 import type {
@@ -9,15 +10,7 @@ import type {
   TeamMemberItem,
 } from "../types";
 
-export function toSlug(input: string): string {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+export { toSlug } from "../slug";
 
 /** Normalize an array or comma-separated string into trimmed non-empty strings. */
 export function parseStringList(value: unknown): string[] {
@@ -96,14 +89,18 @@ export function formatProject(row: DbRow): ProjectItem {
 }
 
 export function formatCourse(row: DbRow): CourseItem {
+  // Databases created earlier still hold the old external link columns.
+  const course = { ...row };
+  delete course.link;
+  delete course.enroll_link;
   return {
-    ...(row as unknown as CourseItem),
+    ...(course as unknown as CourseItem),
     highlights: parseJsonArray<string>(row.highlights),
+    details: normalizeCourseDetails(row.details),
     is_featured: Boolean(row.is_featured),
     recommended: Boolean(row.recommended),
     is_active: Boolean(row.is_active),
     categoryIcon: String(row.category_icon ?? "💻"),
-    enrollLink: String(row.enroll_link ?? ""),
     image: row.image_id ? `/api/media/${row.image_id}` : "/banner.png",
   };
 }

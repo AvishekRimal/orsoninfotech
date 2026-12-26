@@ -11,6 +11,7 @@ import {
   AdminRowActions,
   AdminSubmitActions,
 } from "@/components/admin/AdminActionButtons";
+import { SlugField } from "@/components/admin/SlugField";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { projectSchema, validateWithSchema } from "@/lib/validation";
@@ -30,6 +31,7 @@ export function ProjectsManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
+    slug: "",
     category: "",
     description: "",
     technologies: "",
@@ -45,6 +47,7 @@ export function ProjectsManager({
     setErrors({});
     setForm({
       title: "",
+      slug: "",
       category: "",
       description: "",
       technologies: "",
@@ -61,6 +64,7 @@ export function ProjectsManager({
     setErrors({});
     setForm({
       title: p.title,
+      slug: p.slug,
       category: p.category,
       description: p.description,
       technologies: p.technologies.join(", "),
@@ -172,6 +176,14 @@ export function ProjectsManager({
               />
               <FieldError message={errors.title} />
             </div>
+
+            <SlugField
+              base="/projects/"
+              title={form.title}
+              value={form.slug}
+              saved={Boolean(editingId)}
+              onChange={(slug) => setForm({ ...form, slug })}
+            />
 
             <div>
               <label className="block text-xs font-semibold mb-1">

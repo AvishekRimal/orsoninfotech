@@ -1,0 +1,15 @@
+# Development override: hot reload with the source mounted into the container.
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build
+services:
+  app:
+    image: orson-info-app-dev
+    build:
+      target: source
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next

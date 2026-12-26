@@ -16,6 +16,7 @@ import {
   ExternalLink,
   RefreshCw,
   X,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -25,6 +26,7 @@ import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { CoursesManager } from "@/components/admin/CoursesManager";
 import { BlogsManager } from "@/components/admin/BlogsManager";
 import { InboxTeamManager } from "@/components/admin/InboxTeamManager";
+import { SeoManager } from "@/components/admin/SeoManager";
 import { apiFetch } from "@/lib/api";
 import type {
   BlogPostItem,
@@ -37,7 +39,7 @@ import type {
   TeamMemberItem,
 } from "@/lib/types";
 
-type TabId = "stats" | "services" | "projects" | "courses" | "blogs" | "inbox";
+type TabId = "stats" | "services" | "projects" | "courses" | "blogs" | "inbox" | "seo";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -50,6 +52,8 @@ export default function AdminDashboardPage() {
 
   const [heroImageId, setHeroImageId] = useState<number | null>(null);
   const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
+  const [heroDarkImageId, setHeroDarkImageId] = useState<number | null>(null);
+  const [heroDarkImageUrl, setHeroDarkImageUrl] = useState<string | null>(null);
   const [stats, setStats] = useState<HeroStat[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -97,7 +101,12 @@ export default function AdminDashboardPage() {
         apiFetch<{ messages: ContactMessageItem[] }>("/api/contact", {
           credentials: "include",
         }),
-        apiFetch<{ hero_image_id: number | null; hero_image_url: string | null }>(
+        apiFetch<{
+          hero_image_id: number | null;
+          hero_image_url: string | null;
+          hero_dark_image_id: number | null;
+          hero_dark_image_url: string | null;
+        }>(
           "/api/settings/hero",
           { credentials: "include" }
         ),
@@ -113,6 +122,8 @@ export default function AdminDashboardPage() {
       setMessages(msgRes.messages);
       setHeroImageId(heroRes.hero_image_id);
       setHeroImageUrl(heroRes.hero_image_url);
+      setHeroDarkImageId(heroRes.hero_dark_image_id);
+      setHeroDarkImageUrl(heroRes.hero_dark_image_url);
     } finally {
       setLoadingData(false);
     }
@@ -181,6 +192,7 @@ export default function AdminDashboardPage() {
       icon: Inbox,
       count: inquiries.length + messages.length,
     },
+    { id: "seo", label: "SEO", icon: Search },
   ];
 
   return (
@@ -194,7 +206,7 @@ export default function AdminDashboardPage() {
               alt="Orson InfoTech"
               width={32}
               height={32}
-              className="object-contain"
+              className="rounded-full object-contain"
             />
             <div>
               <h1 className="text-sm sm:text-base font-extrabold leading-none">
@@ -278,6 +290,8 @@ export default function AdminDashboardPage() {
             stats={stats}
             heroImageId={heroImageId}
             heroImageUrl={heroImageUrl}
+            heroDarkImageId={heroDarkImageId}
+            heroDarkImageUrl={heroDarkImageUrl}
             onRefresh={loadAllData}
           />
         )}
@@ -293,6 +307,7 @@ export default function AdminDashboardPage() {
         {activeTab === "blogs" && (
           <BlogsManager posts={blogs} onRefresh={loadAllData} />
         )}
+        {activeTab === "seo" && <SeoManager />}
         {activeTab === "inbox" && (
           <InboxTeamManager
             team={team}

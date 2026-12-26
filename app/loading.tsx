@@ -28,7 +28,7 @@ export default function Loading() {
               alt="Orson InfoTech Logo"
               width={48}
               height={48}
-              className="object-contain"
+              className="rounded-full object-contain"
             />
         </motion.div>
 

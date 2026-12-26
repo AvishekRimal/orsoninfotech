@@ -4,24 +4,22 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
-  ExternalLink,
   Clock,
   Award,
   BookOpen,
   Send,
   X,
   GraduationCap,
-  ArrowUpRight,
   Loader2,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import CTA from "@/components/sections/CTA";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { apiFetch } from "@/lib/api";
-import { getLinkProps } from "@/lib/utils";
 import { courseInquirySchema, validateWithSchema } from "@/lib/validation";
 import type { CourseItem } from "@/lib/types";
 
@@ -192,7 +190,7 @@ export default function TrainingClient({
         {/* Hero */}
         <section className="pt-2 pb-8 sm:pb-10 relative overflow-hidden">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-secondary/10 via-background to-background pointer-events-none" />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto text-center">
               <motion.span
                 initial={{ opacity: 0, y: 12 }}
@@ -228,15 +226,7 @@ export default function TrainingClient({
                 className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-xl bg-card border border-border text-xs text-muted-foreground shadow-sm"
               >
                 <span>Official Training Partner:</span>
-                <a
-                  href="https://broadwayinfosys.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-secondary hover:underline inline-flex items-center gap-1"
-                >
-                  Broadway Infosys
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                <span className="font-bold text-secondary">Broadway Infosys</span>
               </motion.div>
 
               {/* Search Bar */}
@@ -281,7 +271,7 @@ export default function TrainingClient({
           selectedLevel === "All" &&
           recommendedList.length > 0 && (
             <section className="pb-8 sm:pb-10">
-              <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+              <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="rounded-2xl bg-gradient-to-br from-card via-muted/40 to-card border border-secondary/20 p-5 sm:p-6 md:p-7 shadow-elevated">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
@@ -293,23 +283,11 @@ export default function TrainingClient({
                         Best Courses Aligned with Your Tech Stack
                       </h2>
                     </div>
-                    <Button variant="outline" size="sm" asChild>
-                      <a
-                        href="https://broadwayinfosys.com/courses"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Broadway Catalog
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    </Button>
                   </div>
 
                   {/* Mobile Horizontal Scroll / Desktop Grid */}
                   <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-2 px-2 md:mx-0 md:px-0 pb-2 md:pb-0">
                     {recommendedList.slice(0, 6).map((course) => {
-                      const detailsLink = getLinkProps(course.link);
-                      const enrollLink = getLinkProps(course.enrollLink);
                       return (
                       <div
                         key={course.id}
@@ -356,27 +334,10 @@ export default function TrainingClient({
                             </Button>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2">
-                            {detailsLink && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className={enrollLink ? "" : "col-span-2"}
-                                asChild
-                              >
-                                <a {...detailsLink}>Details</a>
-                              </Button>
-                            )}
-                            {enrollLink && (
-                              <Button
-                                variant="gradient"
-                                size="sm"
-                                className={detailsLink ? "" : "col-span-2"}
-                                asChild
-                              >
-                                <a {...enrollLink}>Enroll</a>
-                              </Button>
-                            )}
+                          <div className="grid gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={`/training/${course.slug}`}>Details</Link>
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -390,7 +351,7 @@ export default function TrainingClient({
 
         {/* Filters */}
         <section className="pb-6">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="text-muted-foreground font-medium">
                 Difficulty Level:
@@ -415,7 +376,7 @@ export default function TrainingClient({
 
         {/* Course Catalog */}
         <section className="pb-12 sm:pb-16 lg:pb-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <h3 className="text-base sm:text-lg font-bold text-foreground">
                 All Training Courses
@@ -454,8 +415,6 @@ export default function TrainingClient({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   <AnimatePresence mode="popLayout">
                     {catalogCourses.map((course, index) => {
-                      const detailsLink = getLinkProps(course.link);
-                      const enrollLink = getLinkProps(course.enrollLink);
                       return (
                       <motion.div
                         key={course.id}
@@ -526,34 +485,10 @@ export default function TrainingClient({
                         </div>
 
                         <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-border/50 space-y-2.5">
-                          <div className="grid grid-cols-2 gap-2">
-                            {detailsLink && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className={enrollLink ? "" : "col-span-2"}
-                                asChild
-                              >
-                                <a {...detailsLink}>
-                                  Course Details
-                                  <ArrowUpRight className="w-3.5 h-3.5" />
-                                </a>
-                              </Button>
-                            )}
-
-                            {enrollLink && (
-                              <Button
-                                variant="gradient"
-                                size="sm"
-                                className={detailsLink ? "" : "col-span-2"}
-                                asChild
-                              >
-                                <a {...enrollLink}>
-                                  Enroll Now
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                              </Button>
-                            )}
+                          <div className="grid gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <Link href={`/training/${course.slug}`}>Course Details</Link>
+                            </Button>
                           </div>
 
                           <div className="text-center">

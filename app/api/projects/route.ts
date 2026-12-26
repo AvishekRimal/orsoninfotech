@@ -1,5 +1,6 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/server/auth";
+import { requireAdmin, resolveIncludeAll } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { queryProjects } from "@/lib/server/queries";
 import {
@@ -14,7 +15,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams;
-    const includeAll = sp.get("all") === "true";
+    const access = resolveIncludeAll(req);
+    if (access.errorResponse) return access.errorResponse;
+    const { includeAll } = access;
     const featuredOnly = sp.get("featured") === "true";
     const category = (sp.get("category") || "").trim();
     const rawLimit = sp.get("limit");
@@ -58,7 +61,10 @@ export async function POST(req: NextRequest) {
       return jsonError("Title, category, and description are required", 400);
     }
 
-    const finalSlug = toSlug(slug || title) || `project-${Date.now()}`;
+    const finalSlug = await uniqueSlug(
+      "projects",
+      toSlug(slug || title) || `project-${Date.now()}`
+    );
     const techArray = parseStringList(technologies);
 
     const db = getPool();

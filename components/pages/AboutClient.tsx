@@ -39,7 +39,7 @@ export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
       <div className="pt-24 sm:pt-28">
         {/* Hero */}
         <section className="pt-2 pb-8 sm:pb-10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto text-center">
               <motion.span
                 initial={{ opacity: 0, y: 12 }}
@@ -73,7 +73,7 @@ export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
 
         {/* Values */}
         <section className="py-10 sm:py-12 bg-muted/30">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-7 sm:mb-9">
               <motion.h2
                 initial={{ opacity: 0, y: 12 }}
@@ -112,7 +112,7 @@ export default function AboutClient({ team }: { team: TeamMemberItem[] }) {
 
         {/* Team */}
         <section className="py-10 sm:py-14">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-7 sm:mb-9">
               <motion.span
                 initial={{ opacity: 0, y: 12 }}

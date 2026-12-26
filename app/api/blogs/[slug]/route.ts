@@ -1,3 +1,4 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
@@ -45,7 +46,7 @@ export async function PUT(
       title,
       slug,
       excerpt,
-      category = "",
+      category,
       published_date,
       read_time = "5 min read",
       author_name = "Orson Engineering Team",
@@ -58,7 +59,11 @@ export async function PUT(
       content = { intro: "", sections: [], conclusion: "" },
     } = await req.json();
 
-    const finalSlug = toSlug(slug || title);
+    // The URL only changes when a new slug is sent explicitly, not when the title does.
+    const wanted = slug ? toSlug(slug) : "";
+    const finalSlug = wanted
+      ? await uniqueSlug("blog_posts", wanted, id)
+      : null;
     const tagsArr = parseStringList(tags);
     const normalizedContent =
       typeof content === "string" ? JSON.parse(content) : content;
@@ -66,13 +71,13 @@ export async function PUT(
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       `UPDATE blog_posts
-       SET slug = ?, title = ?, excerpt = ?, category = ?, published_date = ?, read_time = ?, author_name = ?, author_role = ?, author_avatar_id = ?, image_id = ?, is_featured = ?, tags = ?, content = ?, is_published = ?
+       SET slug = COALESCE(?, slug), title = ?, excerpt = ?, category = COALESCE(?, category), published_date = ?, read_time = ?, author_name = ?, author_role = ?, author_avatar_id = ?, image_id = ?, is_featured = ?, tags = ?, content = ?, is_published = ?
        WHERE id = ?`,
       [
         finalSlug,
         String(title).trim(),
         String(excerpt).trim(),
-        String(category || "").trim(),
+        category == null ? null : String(category).trim(),
         String(published_date || "Updated").trim(),
         String(read_time).trim(),
         String(author_name).trim(),

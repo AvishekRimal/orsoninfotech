@@ -1,0 +1,63 @@
+name: orson-info
+
+# Settings use a DOCKER_ prefix so DB_* or JWT_SECRET exported in your shell
+# (for running without Docker) cannot override the values in .env.
+x-db-env: &db-env
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_USER: orson
+  DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+  DB_NAME: orsoninfotech
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: orsoninfotech
+      MARIADB_USER: orson
+      MARIADB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    ports:
+      # Loopback only; for connecting with a local DB client
+      - "127.0.0.1:${DOCKER_DB_PORT:-3307}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: creates the tables and adds demo data to empty ones
+  seed:
+    build:
+      context: .
+      target: source
+    command: ["npm", "run", "db:seed"]
+    environment: *db-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      JWT_SECRET: ${DOCKER_JWT_SECRET:?Set DOCKER_JWT_SECRET in .env}
+    ports:
+      - "127.0.0.1:${DOCKER_APP_PORT:-3000}:3000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

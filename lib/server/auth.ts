@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import { NextRequest, NextResponse } from "next/server";
-import { getServerEnv } from "./env";
+import { getJwtSecret } from "./env";
 
 export const AUTH_COOKIE_NAME = "orson_admin_token";
 
@@ -12,8 +12,7 @@ export interface AdminJwtPayload {
 }
 
 export function signAdminToken(admin: AdminJwtPayload): string {
-  const { jwtSecret } = getServerEnv();
-  return jwt.sign(admin, jwtSecret, { expiresIn: "7d" });
+  return jwt.sign(admin, getJwtSecret(), { expiresIn: "7d" });
 }
 
 export function attachAuthCookie(
@@ -63,8 +62,20 @@ export function requireAdmin(
     };
   }
 
+  let jwtSecret: string;
   try {
-    const { jwtSecret } = getServerEnv();
+    jwtSecret = getJwtSecret();
+  } catch (err) {
+    console.error(err);
+    return {
+      errorResponse: NextResponse.json(
+        { error: "Admin login is not configured on this server" },
+        { status: 500 }
+      ),
+    };
+  }
+
+  try {
     const admin = jwt.verify(token, jwtSecret) as AdminJwtPayload;
     return { admin };
   } catch {
@@ -75,4 +86,20 @@ export function requireAdmin(
       ),
     };
   }
+}
+
+/**
+ * `?all=true` also returns drafts and hidden items, so it needs an admin session.
+ */
+export function resolveIncludeAll(
+  req: NextRequest
+):
+  | { includeAll: boolean; errorResponse?: never }
+  | { includeAll?: never; errorResponse: NextResponse } {
+  if (req.nextUrl.searchParams.get("all") !== "true") {
+    return { includeAll: false };
+  }
+  const auth = requireAdmin(req);
+  if (auth.errorResponse) return { errorResponse: auth.errorResponse };
+  return { includeAll: true };
 }

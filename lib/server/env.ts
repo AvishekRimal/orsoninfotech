@@ -55,6 +55,28 @@ function resolveDbSsl(host: string): DbSslConfig | undefined {
   return { rejectUnauthorized };
 }
 
+const DEV_JWT_SECRET = "orson-infotech-dev-secret-key";
+
+// Anyone who can read the repository knows these values.
+const PUBLIC_JWT_SECRETS = new Set([
+  DEV_JWT_SECRET,
+  "orson-infotech-change-this-secret-in-production",
+  "change_me_to_a_long_random_string",
+]);
+
+export function getJwtSecret(): string {
+  const secret = (process.env.JWT_SECRET || "").trim();
+  if (process.env.NODE_ENV !== "production") {
+    return secret || DEV_JWT_SECRET;
+  }
+  if (!secret || PUBLIC_JWT_SECRETS.has(secret)) {
+    throw new Error(
+      "JWT_SECRET is missing or uses a public example value. Set a long random JWT_SECRET to enable admin logins."
+    );
+  }
+  return secret;
+}
+
 export function getServerEnv() {
   const dbHost = (
     process.env.DB_HOST ||
@@ -94,6 +116,5 @@ export function getServerEnv() {
       ssl: resolveDbSsl(dbHost),
       connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 5),
     },
-    jwtSecret: process.env.JWT_SECRET || "orson-infotech-dev-secret-key",
   };
 }

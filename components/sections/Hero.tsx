@@ -12,15 +12,27 @@ import type { HeroStat } from "@/lib/types";
 export default function Hero({
   stats,
   heroImage = null,
+  heroDarkImage = null,
 }: {
   stats: HeroStat[];
   heroImage?: string | null;
+  heroDarkImage?: string | null;
 }) {
-  const activeBannerImage = heroImage?.trim() ? heroImage.trim() : null;
-  const hasImage = Boolean(activeBannerImage);
+  const uploaded = heroImage?.trim() || null;
+  const uploadedDark = heroDarkImage?.trim() || null;
+  // With no dark upload, a light upload serves both themes, slightly dimmed.
+  // With nothing uploaded, each theme has its own default artwork.
+  const darkImage = uploadedDark ?? (uploaded ? null : "/banner-dark.png");
+  const bannerImages = [
+    {
+      src: uploaded ?? "/banner.png",
+      theme: darkImage ? "dark:hidden" : "",
+    },
+    ...(darkImage ? [{ src: darkImage, theme: "hidden dark:block" }] : []),
+  ];
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-between bg-background text-foreground overflow-hidden pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 font-sans transition-colors">
+    <section className="relative flex flex-col bg-background text-foreground overflow-hidden pt-16 lg:pt-[72px] pb-10 sm:pb-12 font-sans transition-colors">
       {/* ATMOSPHERIC BACKGROUND */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(59,130,246,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(59,130,246,0.05)_1px,transparent_1px)] bg-[size:2.75rem_2.75rem] [mask-image:radial-gradient(ellipse_85%_70%_at_50%_42%,#000_60%,transparent_100%)]" />
@@ -42,23 +54,55 @@ export default function Hero({
         />
       </div>
 
-      {/* MAIN HERO CONTENT: LEFT TEXT | RIGHT IMAGE (WHEN UPLOADED) */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10 flex-1 flex flex-col justify-center">
-        <div
-          className={
-            hasImage
-              ? "grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center py-2 sm:py-4"
-              : "max-w-4xl mx-auto py-4 sm:py-8"
-          }
-        >
-          {/* LEFT: HERO TEXT (CENTERED WHEN NO IMAGE IS SET) */}
+      {/* BANNER: THE IMAGE IS THE BACKGROUND, THE TEXT SITS OVER IT */}
+      <div className="relative flex flex-col justify-center lg:min-h-[540px]">
+        {/* Small screens: the whole image, edge to edge, above the text.
+            Large screens: the default artwork sits on the right and fades out
+            towards the text. An upload spans the banner and stays faintly
+            visible behind it. */}
+        {bannerImages.map(({ src, theme }) => {
+          const isUpload = src.startsWith("/api/media/");
+          const isDarkVariant = theme.startsWith("hidden");
+          return (
+            <motion.div
+              key={theme}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.16 }}
+              className={`relative w-full aspect-[3/2] pointer-events-none select-none lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto ${
+                isUpload
+                  ? "lg:left-0 lg:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.13)_44%,#000_66%)] lg:dark:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.18)_44%,#000_70%)]"
+                  : "lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent_4%,#000_42%)]"
+              } ${isDarkVariant ? "dark:mix-blend-screen" : "mix-blend-multiply dark:mix-blend-normal"} ${theme}`}
+            >
+              <div className="absolute inset-0 lg:[mask-image:linear-gradient(to_bottom,#000_88%,transparent)]">
+                <Image
+                  src={src}
+                  alt="Orson InfoTech software, web, mobile and cloud solutions"
+                  fill
+                  fetchPriority="high"
+                  unoptimized={isUpload}
+                  sizes={isUpload ? "100vw" : "(max-width: 1024px) 100vw, 62vw"}
+                  className={`object-contain object-center lg:object-cover ${
+                    isUpload ? "lg:object-[85%_center]" : "lg:object-right"
+                  } ${darkImage ? "" : "dark:brightness-90 lg:dark:brightness-[0.72]"}`}
+                />
+              </div>
+            </motion.div>
+          );
+        })}
+
+        {/* An upload may carry its own lettering. Blur and wash it out behind
+            the text so only its colours and shapes come through. */}
+        {(uploaded || uploadedDark) && (
           <div
-            className={
-              hasImage
-                ? "lg:col-span-6 flex flex-col justify-center text-left items-start space-y-5 sm:space-y-6"
-                : "flex flex-col justify-center text-center items-center space-y-5 sm:space-y-6"
-            }
-          >
+            aria-hidden
+            className="hidden lg:block absolute inset-y-0 left-0 w-[58%] pointer-events-none bg-background/60 backdrop-blur-[10px] [mask-image:linear-gradient(to_right,#000_72%,transparent),linear-gradient(to_bottom,#000_85%,transparent)] [mask-composite:intersect]"
+          />
+        )}
+
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col justify-center text-left items-start space-y-5 sm:space-y-6 pt-6 pb-2 lg:py-8 lg:max-w-[48%]">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -75,11 +119,7 @@ export default function Hero({
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.14 }}
-              className={`font-extrabold tracking-tight text-foreground ${
-                hasImage
-                  ? "text-3xl sm:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] leading-[1.1]"
-                  : "text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] leading-[1.08]"
-              }`}
+              className="font-extrabold tracking-tight text-foreground text-3xl sm:text-5xl lg:text-[3.4rem] xl:text-[3.8rem] leading-[1.1]"
             >
               We Build{" "}
               <span className="gradient-text relative inline-block">
@@ -94,8 +134,10 @@ export default function Hero({
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.22 }}
-              className={`text-sm sm:text-base lg:text-lg text-muted-foreground leading-relaxed ${
-                hasImage ? "max-w-xl" : "max-w-2xl mx-auto"
+              className={`text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl ${
+                uploaded || uploadedDark
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground"
               }`}
             >
               From innovative startups to enterprise solutions, we craft cutting-edge web, mobile, AI, and cloud software that empowers businesses worldwide.
@@ -105,11 +147,7 @@ export default function Hero({
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.3 }}
-              className={
-                hasImage
-                  ? "grid grid-cols-2 sm:flex sm:flex-row items-center gap-3.5 pt-1 w-full sm:w-auto"
-                  : "flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2 w-full sm:w-auto"
-              }
+              className="grid grid-cols-2 sm:flex sm:flex-row items-center gap-3.5 pt-1 w-full sm:w-auto"
             >
               <Button
                 variant="gradient"
@@ -134,48 +172,12 @@ export default function Hero({
             </motion.div>
           </div>
 
-          {/* RIGHT: ADMIN IMAGE SHOWCASE (HIDDEN WHEN NO IMAGE IS UPLOADED) */}
-          {activeBannerImage && (
-            <motion.div
-              initial={{ opacity: 0, x: 28 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.65, delay: 0.16 }}
-              className="lg:col-span-6 relative flex items-center justify-center lg:justify-end"
-            >
-              {/* Soft Ambient Aura */}
-              <div className="absolute -inset-6 bg-gradient-to-tr from-blue-600/22 via-sky-400/18 to-indigo-500/22 rounded-[2.5rem] blur-3xl opacity-85 pointer-events-none" />
-
-              {/* Architectural Precision Frame */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="relative w-full max-w-xl lg:max-w-none p-[1px] rounded-3xl bg-gradient-to-br from-secondary/45 via-border to-secondary/15 shadow-elevated"
-              >
-                {/* Subtle Corner Glow Accents */}
-                <div className="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-secondary/70 to-transparent pointer-events-none" />
-
-                <div className="relative w-full aspect-[4/3] lg:aspect-[16/12] rounded-[calc(1.5rem-1px)] overflow-hidden bg-card/70 backdrop-blur-md">
-                  <Image
-                    src={activeBannerImage}
-                    alt="Orson InfoTech featured hero banner"
-                    fill
-                    priority
-                    unoptimized
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover object-center hover:scale-[1.03] transition-transform duration-700 select-none"
-                  />
-                  <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background/30 via-transparent to-transparent" />
-                  <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/15 rounded-[calc(1.5rem-1px)]" />
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
         </div>
       </div>
 
       {/* FLOATING KPI DOCK */}
       {stats.length > 0 && (
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl relative z-10 mt-8 sm:mt-10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mt-6 sm:mt-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}

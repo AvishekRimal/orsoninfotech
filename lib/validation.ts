@@ -41,7 +41,6 @@ export const courseSchema = yup.object({
   description: yup.string().trim().required("Description is required"),
   duration: yup.string().trim().required("Duration is required"),
   level: yup.string().trim().required("Please select a difficulty level"),
-  link: yup.string().trim().required("Course details link is required"),
 });
 
 export const blogSchema = yup.object({
@@ -56,33 +55,50 @@ export const teamMemberSchema = yup.object({
   role: yup.string().trim().required("Role / Title is required"),
 });
 
+// Maximum lengths match the database columns.
 export const courseInquirySchema = yup.object({
-  name: yup.string().trim().required("Full name is required"),
+  name: yup
+    .string()
+    .trim()
+    .required("Full name is required")
+    .max(120, "Name must be 120 characters or fewer"),
   email: yup
     .string()
     .trim()
     .required("Email address is required")
-    .email("Enter a valid email address"),
+    .email("Enter a valid email address")
+    .max(180, "Email must be 180 characters or fewer"),
   phone: yup
     .string()
     .trim()
     .required("Phone number is required")
-    .min(7, "Phone number must be at least 7 characters"),
+    .min(7, "Phone number must be at least 7 characters")
+    .max(60, "Phone number must be 60 characters or fewer"),
 });
 
 export const contactFormSchema = yup.object({
-  name: yup.string().trim().required("Name is required"),
+  name: yup
+    .string()
+    .trim()
+    .required("Name is required")
+    .max(120, "Name must be 120 characters or fewer"),
   email: yup
     .string()
     .trim()
     .required("Email is required")
-    .email("Enter a valid email address"),
-  subject: yup.string().trim().required("Subject is required"),
+    .email("Enter a valid email address")
+    .max(180, "Email must be 180 characters or fewer"),
+  subject: yup
+    .string()
+    .trim()
+    .required("Subject is required")
+    .max(220, "Subject must be 220 characters or fewer"),
   message: yup
     .string()
     .trim()
     .required("Message is required")
-    .min(5, "Message must be at least 5 characters"),
+    .min(5, "Message must be at least 5 characters")
+    .max(5000, "Message must be 5000 characters or fewer"),
 });
 
 export const adminLoginSchema = yup.object({

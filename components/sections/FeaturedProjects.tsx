@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ExternalLink, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ProjectDetailsModal } from "@/components/shared/ProjectDetailsModal";
 import { getLinkProps } from "@/lib/utils";
 import type { ProjectItem } from "@/lib/types";
 
@@ -17,7 +15,6 @@ const FeaturedProjects = ({
   projects: ProjectItem[];
   totalCount?: number;
 }) => {
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const remainingCount = Math.max(
     0,
     (totalCount ?? projects.length) - projects.length
@@ -25,7 +22,7 @@ const FeaturedProjects = ({
 
   return (
     <section className="py-12 sm:py-16 lg:py-20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div>
@@ -72,9 +69,9 @@ const FeaturedProjects = ({
                 className="w-[85vw] max-w-[340px] shrink-0 snap-center bg-card rounded-2xl overflow-hidden border border-border shadow-soft flex flex-col justify-between"
               >
                 <div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(project)}
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    aria-label={project.title}
                     className="relative block w-full h-44 overflow-hidden bg-muted text-left cursor-pointer"
                   >
                     <Image
@@ -90,7 +87,7 @@ const FeaturedProjects = ({
                         {project.category}
                       </span>
                     </div>
-                  </button>
+                  </Link>
                   <div className="p-4">
                     <h3 className="text-base font-bold text-foreground mb-1.5">
                       {project.title}
@@ -111,15 +108,11 @@ const FeaturedProjects = ({
                   </div>
                 </div>
                 <div className="px-4 pb-4 flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="soft"
-                    size="sm"
-                    onClick={() => setActiveProject(project)}
-                    className="flex-1"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    View More
+                  <Button variant="soft" size="sm" className="flex-1" asChild>
+                    <Link href={`/projects/${project.slug}`}>
+                      <Eye className="w-3.5 h-3.5" />
+                      View More
+                    </Link>
                   </Button>
                   {cardLaunchProps && (
                     <Button
@@ -159,9 +152,9 @@ const FeaturedProjects = ({
                 className="group bg-card rounded-2xl overflow-hidden border border-border hover:border-secondary/40 hover:shadow-elevated transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(project)}
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    aria-label={project.title}
                     className="relative block w-full h-52 overflow-hidden bg-muted text-left cursor-pointer"
                   >
                     <Image
@@ -178,7 +171,7 @@ const FeaturedProjects = ({
                         <Eye className="w-4 h-4 text-white" />
                       </div>
                     </div>
-                  </button>
+                  </Link>
 
                   <div className="p-6">
                     <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
@@ -204,15 +197,11 @@ const FeaturedProjects = ({
                 </div>
 
                 <div className="px-6 pb-6 flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="soft"
-                    size="sm"
-                    onClick={() => setActiveProject(project)}
-                    className="flex-1"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    View More
+                  <Button variant="soft" size="sm" className="flex-1" asChild>
+                    <Link href={`/projects/${project.slug}`}>
+                      <Eye className="w-3.5 h-3.5" />
+                      View More
+                    </Link>
                   </Button>
                   {cardLaunchProps && (
                     <Button
@@ -237,11 +226,6 @@ const FeaturedProjects = ({
           })}
         </div>
       </div>
-
-      <ProjectDetailsModal
-        project={activeProject}
-        onClose={() => setActiveProject(null)}
-      />
     </section>
   );
 };

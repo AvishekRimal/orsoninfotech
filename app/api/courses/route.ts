@@ -1,5 +1,7 @@
+import { uniqueSlug } from "@/lib/server/slug";
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/server/auth";
+import { normalizeCourseDetails } from "@/lib/course-details";
+import { requireAdmin, resolveIncludeAll } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { queryCourses } from "@/lib/server/queries";
 import {
@@ -14,7 +16,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   try {
     const sp = req.nextUrl.searchParams;
-    const includeAll = sp.get("all") === "true";
+    const access = resolveIncludeAll(req);
+    if (access.errorResponse) return access.errorResponse;
+    const { includeAll } = access;
     const featuredOnly = sp.get("featured") === "true";
     const recommendedOnly = sp.get("recommended") === "true";
     const category = (sp.get("category") || "").trim();
@@ -58,9 +62,8 @@ export async function POST(req: NextRequest) {
       recommended = false,
       duration = "2 Months",
       level = "All Levels",
-      link = "",
-      enroll_link = "",
       highlights = [],
+      details,
       display_order = 0,
       is_active = true,
     } = await req.json();
@@ -69,14 +72,17 @@ export async function POST(req: NextRequest) {
       return jsonError("Title and description are required", 400);
     }
 
-    const finalSlug = toSlug(slug || title) || `course-${Date.now()}`;
+    const finalSlug = await uniqueSlug(
+      "courses",
+      toSlug(slug || title) || `course-${Date.now()}`
+    );
     const highlightsArr = parseStringList(highlights);
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       `INSERT INTO courses
-       (slug, title, category, category_icon, description, image_id, is_featured, recommended, duration, level, link, enroll_link, highlights, display_order, is_active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (slug, title, category, category_icon, description, image_id, is_featured, recommended, duration, level, highlights, details, display_order, is_active)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         finalSlug,
         String(title).trim(),
@@ -88,9 +94,8 @@ export async function POST(req: NextRequest) {
         recommended ? 1 : 0,
         String(duration).trim(),
         level,
-        String(link || "").trim(),
-        String(enroll_link || "").trim(),
         JSON.stringify(highlightsArr),
+        JSON.stringify(normalizeCourseDetails(details)),
         Number(display_order),
         is_active ? 1 : 0,
       ]

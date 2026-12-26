@@ -1,3 +1,5 @@
+import type { CourseDetails } from "./course-details";
+
 export interface HeroStat {
   id: number;
   label: string;
@@ -50,10 +52,10 @@ export interface CourseItem {
   recommended: boolean;
   duration: string;
   level: "Beginner" | "Intermediate" | "Advanced" | "All Levels";
-  link: string;
-  enroll_link: string;
-  enrollLink: string;
   highlights: string[];
+  details: CourseDetails;
+  created_at: string;
+  updated_at: string;
   display_order: number;
   is_active: boolean;
 }
@@ -117,6 +119,7 @@ export interface CourseInquiryItem {
   email: string;
   phone: string;
   notes: string | null;
+  request_type: "inquiry" | "enrollment";
   status: "new" | "contacted" | "enrolled" | "closed";
   created_at: string;
 }

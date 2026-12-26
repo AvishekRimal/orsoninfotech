@@ -4,9 +4,9 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Sparkles, Eye, Loader2 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import CTA from "@/components/sections/CTA";
 import { Button } from "@/components/ui/button";
-import { ProjectDetailsModal } from "@/components/shared/ProjectDetailsModal";
 import { apiFetch } from "@/lib/api";
 import { getLinkProps } from "@/lib/utils";
 import type { ProjectItem } from "@/lib/types";
@@ -23,7 +23,6 @@ export default function ProjectsClient({
   total: number;
 }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [items, setItems] = useState<ProjectItem[]>(projects);
   const [totalCount, setTotalCount] = useState<number>(total);
   const [projectCategories, setProjectCategories] = useState<string[]>(
@@ -106,7 +105,7 @@ export default function ProjectsClient({
       <div className="pt-24 sm:pt-28">
         {/* Hero */}
         <section className="pt-2 pb-8 sm:pb-10">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mx-auto text-center">
               <motion.span
                 initial={{ opacity: 0, y: 12 }}
@@ -155,7 +154,7 @@ export default function ProjectsClient({
 
         {/* 4-Column Compact Projects Grid */}
         <section className="pb-12 sm:pb-16 lg:pb-20">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base sm:text-lg font-bold text-foreground">
                 {selectedCategory === "All"
@@ -191,9 +190,9 @@ export default function ProjectsClient({
                     className="group bg-card rounded-xl overflow-hidden border border-border hover:border-secondary/40 hover:shadow-elevated transition-all duration-300 flex flex-col justify-between"
                   >
                     <div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveProject(project)}
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        aria-label={project.title}
                         className="relative block w-full h-36 sm:h-40 overflow-hidden bg-muted text-left cursor-pointer"
                       >
                         <Image
@@ -217,7 +216,7 @@ export default function ProjectsClient({
                             </span>
                           </div>
                         )}
-                      </button>
+                      </Link>
 
                       <div className="p-4">
                         <h3 className="text-sm sm:text-base font-bold mb-1.5 text-foreground group-hover:text-secondary transition-colors line-clamp-1">
@@ -245,15 +244,11 @@ export default function ProjectsClient({
                     </div>
 
                     <div className="px-4 pb-4 pt-2 border-t border-border/50 flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="soft"
-                        size="sm"
-                        onClick={() => setActiveProject(project)}
-                        className="flex-1 h-8 text-xs"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        View More
+                      <Button variant="soft" size="sm" className="flex-1 h-8 text-xs" asChild>
+                        <Link href={`/projects/${project.slug}`}>
+                          <Eye className="w-3.5 h-3.5" />
+                          View More
+                        </Link>
                       </Button>
                       {cardLaunchProps && (
                         <Button
@@ -304,10 +299,6 @@ export default function ProjectsClient({
         </section>
 
         {/* Project Details Popup Modal */}
-        <ProjectDetailsModal
-          project={activeProject}
-          onClose={() => setActiveProject(null)}
-        />
 
         <CTA />
       </div>

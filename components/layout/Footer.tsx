@@ -15,7 +15,7 @@ const Footer = () => {
                 alt="Orson InfoTech Logo"
                 width={36}
                 height={36}
-                className="object-contain w-8 h-8 sm:w-9 sm:h-9"
+                className="rounded-full object-contain w-8 h-8 sm:w-9 sm:h-9"
               />
               <span className="text-lg font-bold text-white">Orson InfoTech</span>
             </Link>

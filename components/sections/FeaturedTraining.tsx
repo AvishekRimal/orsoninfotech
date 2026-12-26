@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Clock, Award, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getLinkProps } from "@/lib/utils";
 import type { CourseItem } from "@/lib/types";
 
 export default function FeaturedTraining({
@@ -21,7 +20,7 @@ export default function FeaturedTraining({
   );
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
           <div>
@@ -61,7 +60,6 @@ export default function FeaturedTraining({
         {/* UNIQUE MOBILE HORIZONTAL COURSE CAROUSEL */}
         <div className="md:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 no-scrollbar -mx-4 px-4">
           {courses.map((course) => {
-            const detailsLink = getLinkProps(course.link);
             return (
             <div
               key={course.id}
@@ -117,18 +115,15 @@ export default function FeaturedTraining({
               </div>
 
               <div className="px-4 pb-4 grid grid-cols-2 gap-2">
-                {detailsLink && (
-                  <Button variant="outline" size="sm" asChild>
-                    <a {...detailsLink}>
-                      Course Details
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  </Button>
-                )}
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/training/${course.slug}`}>
+                    Course Details
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
                 <Button
                   variant="soft"
                   size="sm"
-                  className={detailsLink ? "" : "col-span-2"}
                   asChild
                 >
                   <Link href="/training">
@@ -145,7 +140,6 @@ export default function FeaturedTraining({
         {/* DESKTOP GRID */}
         <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-5">
           {courses.map((course, index) => {
-            const detailsLink = getLinkProps(course.link);
             return (
             <motion.div
               key={course.id}
@@ -215,18 +209,15 @@ export default function FeaturedTraining({
               </div>
 
               <div className="px-6 pb-6 pt-0 grid grid-cols-2 gap-2">
-                {detailsLink && (
-                  <Button variant="outline" size="sm" asChild>
-                    <a {...detailsLink}>
-                      Course Details
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  </Button>
-                )}
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/training/${course.slug}`}>
+                    Course Details
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Button>
                 <Button
                   variant="soft"
                   size="sm"
-                  className={detailsLink ? "" : "col-span-2"}
                   asChild
                 >
                   <Link href="/training">

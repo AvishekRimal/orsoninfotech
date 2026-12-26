@@ -426,6 +426,11 @@ export function InboxTeamManager({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-foreground">
                       {inq.name} — {inq.course_title}
+                      {inq.request_type === "enrollment" && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-secondary/15 text-secondary">
+                          Enrollment
+                        </span>
+                      )}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <select
@@ -466,6 +471,11 @@ export function InboxTeamManager({
                   <p className="text-xs text-muted-foreground">
                     {inq.email} • {inq.phone}
                   </p>
+                  {inq.notes && (
+                    <p className="text-xs text-foreground whitespace-pre-line">
+                      {inq.notes}
+                    </p>
+                  )}
                 </div>
               ))
             )}

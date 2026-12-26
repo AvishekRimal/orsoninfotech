@@ -10,6 +10,7 @@ import {
   AdminRowActions,
   AdminSubmitActions,
 } from "@/components/admin/AdminActionButtons";
+import { SlugField } from "@/components/admin/SlugField";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { serviceSchema, validateWithSchema } from "@/lib/validation";
@@ -29,6 +30,7 @@ export function ServicesManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
+    slug: "",
     description: "",
     icon_name: "",
     link: "",
@@ -41,6 +43,7 @@ export function ServicesManager({
     setErrors({});
     setForm({
       title: "",
+      slug: "",
       description: "",
       icon_name: "",
       link: "",
@@ -54,6 +57,7 @@ export function ServicesManager({
     setErrors({});
     setForm({
       title: svc.title,
+      slug: svc.slug,
       description: svc.description,
       icon_name: svc.icon_name,
       link: svc.link,
@@ -157,6 +161,14 @@ export function ServicesManager({
               <FieldError message={errors.title} />
             </div>
 
+            <SlugField
+              base="/services/"
+              title={form.title}
+              value={form.slug}
+              saved={Boolean(editingId)}
+              onChange={(slug) => setForm({ ...form, slug })}
+            />
+
             <div>
               <label className="block text-xs font-semibold mb-1">
                 Description
@@ -200,7 +212,7 @@ export function ServicesManager({
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
-                  Target Link
+                  Button link on its page
                 </label>
                 <Input
                   value={form.link}
@@ -269,7 +281,7 @@ export function ServicesManager({
                     {svc.description}
                   </p>
                   <p className="text-[11px] text-secondary mt-1">
-                    Link: {svc.link} • Order: {svc.display_order} •{" "}
+                    /services/{svc.slug} • Order: {svc.display_order} •{" "}
                     {svc.is_active ? "Active" : "Hidden"}
                   </p>
                 </div>

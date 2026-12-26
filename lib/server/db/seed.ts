@@ -341,8 +341,8 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
 
       await db.query(
         `INSERT INTO courses
-         (slug, title, category, category_icon, description, image_id, is_featured, recommended, duration, level, link, enroll_link, highlights, display_order, is_active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+         (slug, title, category, category_icon, description, image_id, is_featured, recommended, duration, level, highlights, display_order, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
         [
           course.id,
           course.title,
@@ -354,8 +354,6 @@ export async function seedDatabaseIfEmpty(): Promise<void> {
           course.recommended ? 1 : 0,
           course.duration,
           course.level,
-          course.link,
-          course.enrollLink,
           JSON.stringify(course.highlights),
           i + 1,
         ]

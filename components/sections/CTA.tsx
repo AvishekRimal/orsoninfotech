@@ -8,7 +8,7 @@ import Link from "next/link";
 const CTA = () => {
   return (
     <section className="py-10 sm:py-14 lg:py-16">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}

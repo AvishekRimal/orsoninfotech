@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Star } from "lucide-react";
+import Link from "next/link";
+import { LayoutDashboard, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/field-error";
@@ -11,6 +13,7 @@ import {
   AdminRowActions,
   AdminSubmitActions,
 } from "@/components/admin/AdminActionButtons";
+import { SlugField } from "@/components/admin/SlugField";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { courseSchema, validateWithSchema } from "@/lib/validation";
@@ -31,6 +34,8 @@ export function CoursesManager({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     title: "",
+    slug: "",
+    category: "",
     category_icon: "",
     description: "",
     image_id: null as number | null,
@@ -38,8 +43,6 @@ export function CoursesManager({
     recommended: false,
     duration: "",
     level: "" as "" | CourseItem["level"],
-    link: "",
-    enroll_link: "",
     highlights: "",
     display_order: "",
     is_active: true,
@@ -50,6 +53,8 @@ export function CoursesManager({
     setErrors({});
     setForm({
       title: "",
+      slug: "",
+      category: "",
       category_icon: "",
       description: "",
       image_id: null,
@@ -57,8 +62,6 @@ export function CoursesManager({
       recommended: false,
       duration: "",
       level: "",
-      link: "",
-      enroll_link: "",
       highlights: "",
       display_order: "",
       is_active: true,
@@ -70,6 +73,8 @@ export function CoursesManager({
     setErrors({});
     setForm({
       title: c.title,
+      slug: c.slug,
+      category: c.category,
       category_icon: c.category_icon || c.categoryIcon || "",
       description: c.description,
       image_id: c.image_id,
@@ -77,8 +82,6 @@ export function CoursesManager({
       recommended: Boolean(c.recommended),
       duration: c.duration,
       level: c.level,
-      link: c.link || "",
-      enroll_link: c.enroll_link || c.enrollLink || "",
       highlights: c.highlights.join(", "),
       display_order: String(c.display_order ?? ""),
       is_active: Boolean(c.is_active),
@@ -97,10 +100,9 @@ export function CoursesManager({
     try {
       const payload = {
         ...form,
+        category: form.category.trim(),
         category_icon: form.category_icon.trim() || "💻",
         level: form.level || "All Levels",
-        link: form.link.trim(),
-        enroll_link: form.enroll_link.trim(),
         display_order:
           form.display_order !== ""
             ? Number(form.display_order)
@@ -195,6 +197,33 @@ export function CoursesManager({
               <FieldError message={errors.title} />
             </div>
 
+            <SlugField
+              base="/training/"
+              title={form.title}
+              value={form.slug}
+              saved={Boolean(editingId)}
+              onChange={(slug) => setForm({ ...form, slug })}
+            />
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                Category
+              </label>
+              <Input
+                list="course-categories"
+                placeholder="e.g., AI & ML"
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+              />
+              <datalist id="course-categories">
+                {[...new Set(courses.map((item) => item.category).filter(Boolean))].map(
+                  (category) => (
+                    <option key={category} value={category} />
+                  )
+                )}
+              </datalist>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold mb-1">
                 Description
@@ -261,34 +290,6 @@ export function CoursesManager({
 
             <div>
               <label className="block text-xs font-semibold mb-1">
-                Course Details Link
-              </label>
-              <Input
-                placeholder="https://example.com/course-details"
-                value={form.link}
-                onChange={(e) => {
-                  setForm({ ...form, link: e.target.value });
-                  if (errors.link) setErrors((prev) => ({ ...prev, link: "" }));
-                }}
-              />
-              <FieldError message={errors.link} />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-1">
-                Enroll Link (optional)
-              </label>
-              <Input
-                placeholder="https://example.com/enroll"
-                value={form.enroll_link}
-                onChange={(e) =>
-                  setForm({ ...form, enroll_link: e.target.value })
-                }
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold mb-1">
                 Highlights (comma separated)
               </label>
               <Input
@@ -299,6 +300,11 @@ export function CoursesManager({
                 }
               />
             </div>
+
+            <p className="text-[11px] text-muted-foreground">
+              Overview, curriculum, FAQs and the rest of the course page are
+              edited with &quot;Manage page&quot; in the list.
+            </p>
 
             <DbImageUpload
               label="Course Cover Image"
@@ -385,6 +391,13 @@ export function CoursesManager({
                     </p>
                   </div>
                 </div>
+                <div className="flex items-center gap-2 shrink-0">
+                <Button variant="soft" size="sm" asChild>
+                  <Link href={`/admin/courses/${course.id}`}>
+                    <LayoutDashboard className="w-3.5 h-3.5" />
+                    Manage page
+                  </Link>
+                </Button>
                 <AdminRowActions
                   onEdit={() => handleEdit(course)}
                   onDelete={() => handleDelete(course.id)}
@@ -393,6 +406,7 @@ export function CoursesManager({
                   editLabel={`Edit ${course.title}`}
                   deleteLabel={`Delete ${course.title}`}
                 />
+                </div>
               </CardContent>
             </Card>
           ))}

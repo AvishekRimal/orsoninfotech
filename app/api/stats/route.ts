@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/server/auth";
+import { requireAdmin, resolveIncludeAll } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { queryStats } from "@/lib/server/queries";
 import { formatStat, jsonError } from "@/lib/server/utils";
@@ -8,7 +8,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const includeAll = req.nextUrl.searchParams.get("all") === "true";
+    const access = resolveIncludeAll(req);
+    if (access.errorResponse) return access.errorResponse;
+    const { includeAll } = access;
     const stats = await queryStats(includeAll);
     return NextResponse.json({ stats });
   } catch (err) {

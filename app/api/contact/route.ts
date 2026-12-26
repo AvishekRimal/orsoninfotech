@@ -2,8 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/auth";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { jsonError } from "@/lib/server/utils";
+import { parseBody } from "@/lib/server/parse-body";
+import { clientIp, rateLimit } from "@/lib/server/rate-limit";
+import { contactFormSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
+
+const MINUTE = 60_000;
 
 export async function GET(req: NextRequest) {
   const auth = requireAdmin(req);
@@ -23,20 +28,20 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, subject, message } = await req.json();
-    if (!name || !email || !subject || !message) {
-      return jsonError("All fields are required", 400);
-    }
+    const body = await parseBody(req, contactFormSchema);
+    if (body.errorResponse) return body.errorResponse;
+    const { name, email, subject, message } = body.data;
+
+    const limited = rateLimit(
+      { key: `contact:${clientIp(req)}`, limit: 5, windowMs: 10 * MINUTE },
+      { key: "contact:all", limit: 100, windowMs: 60 * MINUTE }
+    );
+    if (limited) return limited;
 
     const db = getPool();
     const result = await db.query<DbUpsertResult>(
       "INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)",
-      [
-        String(name).trim(),
-        String(email).trim(),
-        String(subject).trim(),
-        String(message).trim(),
-      ]
+      [name, email, subject, message]
     );
 
     return NextResponse.json(

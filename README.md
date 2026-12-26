@@ -30,6 +30,10 @@ Full-stack company website, training catalog, blog platform, and Admin CMS for *
    JWT_SECRET=orson-infotech-change-this-secret-in-production
    ```
 
+> **Note:** After pulling changes to an existing deployment, run `npm run db:seed` against its database before deploying. It adds any new columns and only seeds empty tables.
+
+> **Note:** In production, admin logins work only when `JWT_SECRET` is set to your own value (not one of the examples). Generate one with `openssl rand -hex 32`.
+
 > **Note:** Admin credentials are **not** stored in `.env`. On first visit to `/admin` or `/admin/login`, if no admin exists in the `admins` table, the app automatically opens the **Create Admin Account** setup form.
 
 ## Installation & Running Locally
@@ -49,6 +53,24 @@ Full-stack company website, training catalog, blog platform, and Admin CMS for *
    npm run dev
    ```
    - Website & API: `http://localhost:3000` (API routes served directly under `/api/*`)
+
+## Running with Docker
+
+Needs Docker with Compose. Starts MariaDB, creates and seeds the database, then serves the production build.
+
+```bash
+cp .env.example .env   # then set DOCKER_DB_PASSWORD and DOCKER_JWT_SECRET
+docker compose up --build -d
+```
+
+Open `http://localhost:3000` (change with `DOCKER_APP_PORT` in `.env`). The database is also reachable on `127.0.0.1:3307` (`DOCKER_DB_PORT`).
+
+| Command | Description |
+| --- | --- |
+| `docker compose -f compose.yaml -f compose.dev.yaml up --build` | Development mode with hot reload |
+| `docker compose logs -f app` | Follow the app logs |
+| `docker compose down` | Stop (database is kept) |
+| `docker compose down -v` | Stop and **delete the database** |
 
 ## Deploying to Vercel
 

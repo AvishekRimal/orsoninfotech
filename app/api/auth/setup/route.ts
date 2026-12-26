@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { DbRow, DbUpsertResult, getPool } from "@/lib/server/db/pool";
 import { attachAuthCookie, signAdminToken } from "@/lib/server/auth";
+import { getJwtSecret } from "@/lib/server/env";
 import { jsonError } from "@/lib/server/utils";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,9 @@ export async function POST(req: NextRequest) {
     if (password !== confirmPassword) {
       return jsonError("Passwords do not match", 400);
     }
+
+    // Fail before creating the account if a session could not be issued for it.
+    getJwtSecret();
 
     const hash = await bcrypt.hash(password, 10);
     const result = await db.query<DbUpsertResult>(
